@@ -1378,22 +1378,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get suhoorIftarReminders => 'السحور والإفطار';
-
-  @override
-  String get suhoorIftarHint =>
-      'في رمضان، بحسب وقتَي الفجر والمغرب كل يوم في موقعك.';
-
-  @override
   String get suhoorReminder => 'السحور';
 
   @override
   String get iftarReminder => 'الإفطار';
-
-  @override
-  String suhoorMinutesBefore(int minutes) {
-    return 'قبل الفجر بـ$minutes د';
-  }
 
   @override
   String iftarMinutesBefore(int minutes) {
@@ -1412,14 +1400,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get suhoorIftarOtherDaysDetail =>
       'الاثنين والخميس والأيام البيض وعرفة وغيرها';
-
-  @override
-  String get suhoorIftarOff => 'متوقفة';
-
-  @override
-  String suhoorIftarSummaryItem(String meal, String when) {
-    return '$meal: $when';
-  }
 
   @override
   String homeWidgetNextFast(int days, String type) {
@@ -1587,4 +1567,232 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get onboardingSaveFailed =>
       'تعذّر حفظ اختياراتك. حاول مرة أخرى، أو تخطَّ.';
+
+  @override
+  String get nightSectionTitle => 'السحور والإفطار والقيام';
+
+  @override
+  String get qiyamReminder => 'قيام الليل';
+
+  @override
+  String get nightAlarmBoth => 'القيام والسحور';
+
+  @override
+  String get qiyamEveryNight => 'كل ليلة، طوال العام';
+
+  @override
+  String get qiyamLastThird => 'بداية الثلث الأخير';
+
+  @override
+  String get qiyamLastThirdDetail => 'يتغير مع المغرب والفجر كل ليلة';
+
+  @override
+  String get qiyamBeforeFajr => 'وقت قبل الفجر';
+
+  @override
+  String get qiyamBeforeFajrDetail => 'اختر من 30 دقيقة إلى 4 ساعات';
+
+  @override
+  String get qiyamLastThirdSummary => 'الثلث الأخير من الليل، كل ليلة';
+
+  @override
+  String durationHours(int hours) {
+    return '$hours س';
+  }
+
+  @override
+  String timeBeforeFajr(String duration) {
+    return 'قبل الفجر بـ$duration';
+  }
+
+  @override
+  String tonightAt(String time) {
+    return 'الليلة عند $time';
+  }
+
+  @override
+  String todayAt(String time) {
+    return 'اليوم عند $time';
+  }
+
+  @override
+  String tomorrowAt(String time) {
+    return 'غدًا عند $time';
+  }
+
+  @override
+  String dayAt(String day, String time) {
+    return '$day عند $time';
+  }
+
+  @override
+  String get startsWithRamadan => 'يبدأ مع رمضان';
+
+  @override
+  String get nightTimesMissing => 'لا توجد أوقات لليل في موقعك الآن';
+
+  @override
+  String get reminderIsOff => 'متوقف';
+
+  @override
+  String nightBarRings(String time) {
+    return 'يرن $time';
+  }
+
+  @override
+  String nightBarNotifies(String time) {
+    return '$time';
+  }
+
+  @override
+  String prayerAt(String prayer, String time) {
+    return '$prayer $time';
+  }
+
+  @override
+  String nightBarSpoken(String maghrib, String fajr, String time) {
+    return 'من المغرب عند $maghrib إلى الفجر عند $fajr. الموعد $time.';
+  }
+
+  @override
+  String get suhoorSheetHint => 'في كل يوم من رمضان';
+
+  @override
+  String get suhoorHowLong => 'كم قبل الفجر';
+
+  @override
+  String get iftarSheetHint => 'في كل يوم من رمضان، عند المغرب أو قبله بقليل';
+
+  @override
+  String get alarmOption => 'منبّه';
+
+  @override
+  String get notificationOption => 'إشعار';
+
+  @override
+  String get alarmSoundLabel => 'صوت المنبّه';
+
+  @override
+  String get alarmSoundSystem => 'صوت منبّه الهاتف';
+
+  @override
+  String get alarmSnoozeLabel => 'غفوة';
+
+  @override
+  String get alarmTry => 'جرّب المنبّه';
+
+  @override
+  String get alarmTryStarted => 'سيرن بعد 10 ثوانٍ. اقفل هاتفك لتراه.';
+
+  @override
+  String get alarmTryFailed => 'تعذّر ضبط المنبّه.';
+
+  @override
+  String get alarmTryBody => 'هكذا سيوقظك.';
+
+  @override
+  String get alarmNotAllowed =>
+      'هاتفك لا يسمح لفاصومو بتشغيل المنبّهات بعد، لذلك سيصلك كإشعار عادي.';
+
+  @override
+  String get alarmAllow => 'السماح بالمنبّهات';
+
+  @override
+  String get alarmLockScreenOff => 'يرن، لكنه لا يظهر على شاشة القفل بعد.';
+
+  @override
+  String get alarmUnsupported =>
+      'لا يمكن للتطبيقات تشغيل المنبّهات إلا من iOS 26. في هذا الإصدار تصلك ثلاثة إشعارات متتالية قد يكتمها الوضع الصامت.';
+
+  @override
+  String get alarmPermissionTitle => 'دع فاصومو يوقظك';
+
+  @override
+  String get alarmPermissionBody =>
+      'يحتاج هاتفك إلى إذنك قبل أن يرن أي تطبيق كمنبّه.';
+
+  @override
+  String get alarmPermissionExact => 'المنبّهات والتذكيرات';
+
+  @override
+  String get alarmPermissionExactDetail =>
+      'يرن في الدقيقة المحددة، حتى والهاتف في وضع السكون.';
+
+  @override
+  String get alarmPermissionLock => 'الظهور على شاشة القفل';
+
+  @override
+  String get alarmPermissionLockDetail => 'لتوقفه أو تؤجله دون فتح القفل.';
+
+  @override
+  String get alarmPermissionAllow => 'السماح';
+
+  @override
+  String get alarmPermissionAllowed => 'مسموح';
+
+  @override
+  String get alarmPermissionNote =>
+      'بدونهما سيصلك إشعار عادي قد يتأخر أو يكتمه الوضع الصامت.';
+
+  @override
+  String get alarmPermissionDone => 'تم';
+
+  @override
+  String get alarmPermissionSkip => 'استخدام الإشعارات بدلًا من ذلك';
+
+  @override
+  String coverageTitle(String date) {
+    return 'مضبوطة حتى $date';
+  }
+
+  @override
+  String get coverageBody =>
+      'يُضاف المزيد كلما فتحت التطبيق. وسنذكّرك قبل أن تنتهي.';
+
+  @override
+  String get qiyamLastThirdNotificationTitle => 'بدأ الثلث الأخير من الليل';
+
+  @override
+  String get qiyamNotificationTitle => 'حان وقت قيام الليل';
+
+  @override
+  String qiyamNotificationBody(String time) {
+    return 'يؤذَّن للفجر عند $time.';
+  }
+
+  @override
+  String get qiyamSuhoorNotificationTitle => 'حان وقت القيام والسحور';
+
+  @override
+  String get alarmStop => 'إيقاف';
+
+  @override
+  String alarmSnooze(int minutes) {
+    return 'غفوة $minutes د';
+  }
+
+  @override
+  String get runOutAlarmsTitle => 'تنتهي منبّهاتك بعد 3 أيام';
+
+  @override
+  String get runOutAlarmsBody => 'افتح فاصومو لتستمر منبّهاتك وتذكيرات الصيام.';
+
+  @override
+  String get runOutAlarmsLastTitle => 'الليلة آخر منبّه لك';
+
+  @override
+  String get runOutAlarmsLastBody =>
+      'افتح فاصومو الآن، وإلا ستتوقف منبّهاتك بعد الليلة.';
+
+  @override
+  String get runOutRemindersTitle => 'تنتهي تذكيراتك بعد 3 أيام';
+
+  @override
+  String get runOutRemindersBody => 'افتح فاصومو لتستمر.';
+
+  @override
+  String get runOutRemindersLastTitle => 'توشك تذكيراتك أن تتوقف';
+
+  @override
+  String get runOutRemindersLastBody => 'افتح فاصومو الآن لتستمر.';
 }

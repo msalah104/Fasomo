@@ -15,19 +15,26 @@ import 'dart:ui' as ui;
 
 import 'package:clock/clock.dart';
 import 'package:fasomo/app/app.dart';
+import 'package:fasomo/core/alarms/alarm_gateway.dart';
+import 'package:fasomo/core/alarms/alarm_style.dart';
+import 'package:fasomo/core/alarms/scheduled_alarm.dart';
 import 'package:fasomo/core/constants/app_constants.dart';
 import 'package:fasomo/core/di/injection_container.dart' as di;
 import 'package:fasomo/core/location/location_repository_impl.dart';
 import 'package:fasomo/core/notifications/notification_gateway.dart';
+import 'package:fasomo/core/presentation/localized_notification_copy.dart';
 import 'package:fasomo/core/presentation/numerals.dart';
 import 'package:fasomo/features/onboarding/data/datasources/onboarding_local_data_source.dart';
+import 'package:fasomo/features/qiyam/data/repositories/qiyam_settings_repository_impl.dart';
 import 'package:fasomo/features/ramadan/data/repositories/ramadan_checklist_repository_impl.dart';
+import 'package:fasomo/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../test/helpers/fake_alarm_gateway.dart';
 import '../../test/helpers/fake_home_widget_gateway.dart';
 import '../../test/helpers/fake_notification_gateway.dart';
 import '../../test/helpers/fake_push_messaging.dart';
@@ -51,10 +58,6 @@ const _screens = <String, List<Object>>{
   'settings': [Icons.settings_outlined],
   'calendar_year': [Icons.calendar_today_outlined, ('Year', 'سنة')],
   'tone-picker': [Icons.settings_outlined, Icons.music_note_outlined],
-  'suhoor-iftar': [
-    Icons.notifications_outlined,
-    ('Suhoor and iftar', 'السحور والإفطار'),
-  ],
   'prayer-method': [
     Icons.settings_outlined,
     ('Calculation method', 'طريقة الحساب'),
@@ -77,6 +80,20 @@ final _datedScreens = <String, (DateTime, List<Object>)>{
     DateTime(2027, 2, 19, 13, 40),
     [const _ScrollTo("Today's prayer times", 'مواقيت الصلاة اليوم')],
   ),
+  'night-reminders': (
+    DateTime(2027, 2, 19, 13, 40),
+    [Icons.notifications_outlined, const _ScrollTo('Iftar', 'الإفطار')],
+  ),
+  'night-qiyam': (
+    DateTime(2027, 2, 19, 13, 40),
+    [Icons.notifications_outlined, _qiyam],
+  ),
+  'night-suhoor': (
+    DateTime(2027, 2, 19, 13, 40),
+    [Icons.notifications_outlined, ('Suhoor', 'السحور')],
+  ),
+  // An alarm that opened the app.
+  'night-ringing': (DateTime(2027, 2, 20, 1, 14), []),
   'ramadan-times': (
     DateTime(2027, 2, 19, 13, 40),
     [
@@ -85,6 +102,8 @@ final _datedScreens = <String, (DateTime, List<Object>)>{
     ],
   ),
 };
+
+const _qiyam = ('Qiyam', 'قيام الليل');
 
 /// Scrolls the English or Arabic label to the bottom of the screen without
 /// tapping it.
@@ -108,6 +127,10 @@ final _datedPreferences = <String, Object>{
     '2027-02-19': {'taraweeh': true, 'quranPages': 12},
   }),
   AppConstants.fastLogKey: ['2027-02-08', '2027-02-09', '2027-02-18'],
+  QiyamSettingsRepositoryImpl.storageKey: jsonEncode({
+    'enabled': true,
+    'minutes': null,
+  }),
 };
 
 const _next = ('Next', 'التالي');
@@ -131,6 +154,40 @@ Finder _finderFor(Object tap, String language) => switch (tap) {
 class _GrantedPermission implements NotificationPermission {
   @override
   Future<bool> request() async => true;
+}
+
+/// The app as a ringing Qiyam alarm opens it.
+class _OpenedByAlarm implements RingingAlarms {
+  const new(this.at, this.language);
+
+  final DateTime at;
+  final String language;
+
+  @override
+  Stream<ScheduledAlarm> get opened => const Stream.empty();
+
+  @override
+  Future<void> stop(ScheduledAlarm alarm) async {}
+
+  @override
+  Future<void> snooze(ScheduledAlarm alarm) async {}
+
+  @override
+  Future<ScheduledAlarm?> launchAlarm() async {
+    final copy = LocalizedNotificationCopy(
+      lookupAppLocalizations(Locale(language)),
+    );
+    return ScheduledAlarm(
+      id: 1,
+      kind: AlarmKind.qiyam,
+      ringAt: at.toUtc(),
+      title: copy.qiyamTitle(isLastThird: true),
+      body: copy.qiyamBody(at.add(const Duration(hours: 4))),
+      stopLabel: copy.alarmStop,
+      snoozeLabel: copy.alarmSnooze(10),
+      sound: AlarmSound.systemAlarm,
+    );
+  }
 }
 
 Future<void> _loadFonts() async {
@@ -196,6 +253,7 @@ Future<void> _bootApp(
   required Brightness brightness,
   DateTime? now,
   bool onboarded = true,
+  RingingAlarms? ringing,
 }) async {
   tester.view
     ..physicalSize = _screen * _pixelRatio
@@ -217,6 +275,8 @@ Future<void> _bootApp(
   });
   await di.sl.reset();
   final notifications = FakeNotificationGateway();
+  final alarms = FakeAlarmGateway();
+  if (now != null) alarms.allow();
   await tester.runAsync(
     () => di.init(
       platform: di.PlatformServices(
@@ -225,6 +285,9 @@ Future<void> _bootApp(
         tonePreview: notifications,
         push: FakePushMessaging(),
         homeWidget: FakeHomeWidgetGateway(),
+        alarms: alarms,
+        alarmAccess: alarms,
+        ringingAlarms: ringing ?? const NoRingingAlarms(),
       ),
     ),
   );
@@ -317,6 +380,9 @@ void main() {
               language: language,
               brightness: brightness,
               now: now,
+              ringing: screen == 'night-ringing'
+                  ? _OpenedByAlarm(now, language)
+                  : null,
             );
             await _visit(tester, taps, language);
             await _capture(tester, name);

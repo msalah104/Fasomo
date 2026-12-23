@@ -18,6 +18,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/fake_alarm_gateway.dart';
 import '../helpers/fake_backup_file_gateway.dart';
 import '../helpers/fake_home_widget_gateway.dart';
 import '../helpers/fake_notification_gateway.dart';
@@ -74,6 +75,7 @@ void main() {
       SharedPreferences.setMockInitialValues({'language': 'english'});
       await di.sl.reset();
       final notifications = FakeNotificationGateway();
+      final alarms = FakeAlarmGateway();
       await tester.runAsync(
         () => di.init(
           platform: di.PlatformServices(
@@ -82,6 +84,8 @@ void main() {
             tonePreview: notifications,
             push: FakePushMessaging(),
             homeWidget: FakeHomeWidgetGateway(),
+            alarms: alarms,
+            alarmAccess: alarms,
           ),
         ),
       );

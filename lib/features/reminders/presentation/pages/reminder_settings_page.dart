@@ -1,5 +1,6 @@
 import 'package:fasomo/core/error/failures.dart';
 import 'package:fasomo/features/reminders/presentation/bloc/reminder_bloc.dart';
+import 'package:fasomo/features/reminders/presentation/widgets/coverage_card.dart';
 import 'package:fasomo/features/reminders/presentation/widgets/reminder_card.dart';
 import 'package:fasomo/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -7,10 +8,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Every fasting-type reminder, each on until the user switches it off.
 ///
-/// [extraSection] comes from the app shell (the make-up reminders), so this
-/// feature doesn't depend on the tracker.
+/// [topSection] (suhoor, iftar and Qiyam) and [extraSection] (the make-up
+/// reminders) come from the app shell, so this feature doesn't depend on
+/// theirs.
 class ReminderSettingsPage extends StatelessWidget {
-  const new({this.extraSection, super.key});
+  const new({this.topSection, this.extraSection, super.key});
+
+  /// Shown above the fasting reminders.
+  final Widget? topSection;
 
   /// Shown under the fasting reminders.
   final Widget? extraSection;
@@ -23,6 +28,8 @@ class ReminderSettingsPage extends StatelessWidget {
       listenWhen: (previous, current) =>
           current.status != ReminderStatus.error &&
           (current.failure != null || current.permissionDenied) &&
+          // A finished sync changes the coverage, not the message.
+          previous.coverage == current.coverage &&
           current != previous,
       listener: (context, state) {
         final message = state.permissionDenied
@@ -108,6 +115,12 @@ class ReminderSettingsPage extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 24),
+              if (topSection case final section?) ...[
+                section,
+                const SizedBox(height: 12),
+              ],
+              const CoverageCard(),
               const SizedBox(height: 24),
               Text(
                 localization.activeReminders,

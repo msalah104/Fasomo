@@ -8,6 +8,7 @@ class ReminderState extends Equatable {
     this.reminders = const [],
     this.failure,
     this.permissionDenied = false,
+    this.coverage = ReminderCoverage.none,
   });
 
   final ReminderStatus status;
@@ -21,6 +22,9 @@ class ReminderState extends Equatable {
   /// The user declined notification permission for an enabled reminder.
   final bool permissionDenied;
 
+  /// How far ahead the last sync could set alarms and reminders.
+  final ReminderCoverage coverage;
+
   bool isEnabledFor(FastingType type) =>
       reminders.any((r) => r.fastingType == type && r.isEnabled);
 
@@ -31,15 +35,23 @@ class ReminderState extends Equatable {
     List<Reminder>? reminders,
     Failure? failure,
     bool permissionDenied = false,
+    ReminderCoverage? coverage,
   }) {
     return ReminderState(
       status: status ?? this.status,
       reminders: reminders ?? this.reminders,
       failure: failure,
       permissionDenied: permissionDenied,
+      coverage: coverage ?? this.coverage,
     );
   }
 
   @override
-  List<Object?> get props => [status, reminders, failure, permissionDenied];
+  List<Object?> get props => [
+    status,
+    reminders,
+    failure,
+    permissionDenied,
+    coverage,
+  ];
 }

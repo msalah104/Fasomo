@@ -201,7 +201,6 @@ extension View {
   }
 }
 
-@main
 struct FasomoWidget: Widget {
   /// Must match `HomeWidgetPluginGateway.iOSKind`.
   let kind = "FasomoWidget"

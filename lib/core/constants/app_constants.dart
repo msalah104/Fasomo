@@ -22,6 +22,13 @@ class AppConstants {
   static const String notificationChannelDescription =
       'Notifications for upcoming fasting days';
 
+  // One channel per alarm sound: fasomo_alarms_<sound>_v1. Android fixes a channel's
+  // sound when it is created, so bump the version if a sound changes.
+  static const String alarmChannelId = 'fasomo_alarms';
+  static const String alarmChannelName = 'Alarms';
+  static const String alarmChannelDescription =
+      'Qiyam and suhoor alarms, which ring until you stop them';
+
   // Reused by every tone preview, so a new one replaces the last. Reminder
   // ids are hashes, so a clash with this one is a one-in-two-billion chance.
   static const int tonePreviewNotificationId = 1;

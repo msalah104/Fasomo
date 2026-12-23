@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:fasomo/core/alarms/alarm_style.dart';
 import 'package:fasomo/core/calendar/fasting_type.dart';
 import 'package:fasomo/core/notifications/qada_pace_rate.dart';
 import 'package:fasomo/core/notifications/reminder_timing.dart';
@@ -73,6 +74,7 @@ final class SuhoorIftarOccurrence extends ReminderOccurrence {
     required this.meal,
     required this.prayerTime,
     required this.minutesBefore,
+    this.alarm,
   });
 
   final FastingMeal meal;
@@ -83,8 +85,40 @@ final class SuhoorIftarOccurrence extends ReminderOccurrence {
   /// How long before [prayerTime] it fires; 0 for at the time.
   final int minutesBefore;
 
+  /// How suhoor wakes the user; `null` for a plain notification (iftar).
+  final AlarmStyle? alarm;
+
   @override
-  List<Object> get props => [date, timing, meal, prayerTime, minutesBefore];
+  List<Object?> get props => [
+    date,
+    timing,
+    meal,
+    prayerTime,
+    minutesBefore,
+    alarm,
+  ];
+}
+
+/// The night prayer: the start of the last third of the night, or a set time
+/// before Fajr. Its [timing] is the resolved local minute, on its [date].
+final class QiyamOccurrence extends ReminderOccurrence {
+  const new({
+    required super.date,
+    required super.timing,
+    required this.fajr,
+    required this.isLastThird,
+    required this.style,
+  });
+
+  /// The Fajr that ends the night (UTC).
+  final DateTime fajr;
+
+  /// Whether it fires at the start of the last third.
+  final bool isLastThird;
+  final AlarmStyle style;
+
+  @override
+  List<Object> get props => [date, timing, fajr, isLastThird, style];
 }
 
 /// A countdown to Ramadan while make-up days are still owed.

@@ -1338,22 +1338,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get suhoorIftarReminders => 'Suhoor and iftar';
-
-  @override
-  String get suhoorIftarHint =>
-      'In Ramadan, timed from each day\'s Fajr and Maghrib where you are.';
-
-  @override
   String get suhoorReminder => 'Suhoor';
 
   @override
   String get iftarReminder => 'Iftar';
-
-  @override
-  String suhoorMinutesBefore(int minutes) {
-    return '$minutes min before Fajr';
-  }
 
   @override
   String iftarMinutesBefore(int minutes) {
@@ -1372,14 +1360,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get suhoorIftarOtherDaysDetail =>
       'Mondays and Thursdays, the White Days, Arafah and more';
-
-  @override
-  String get suhoorIftarOff => 'Off';
-
-  @override
-  String suhoorIftarSummaryItem(String meal, String when) {
-    return '$meal: $when';
-  }
 
   @override
   String homeWidgetNextFast(int days, String type) {
@@ -1545,4 +1525,238 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingSaveFailed =>
       'Couldn\'t save your choices. Try again, or skip.';
+
+  @override
+  String get nightSectionTitle => 'Suhoor, iftar and Qiyam';
+
+  @override
+  String get qiyamReminder => 'Qiyam';
+
+  @override
+  String get nightAlarmBoth => 'Qiyam and suhoor';
+
+  @override
+  String get qiyamEveryNight => 'Every night, all year';
+
+  @override
+  String get qiyamLastThird => 'Start of the last third';
+
+  @override
+  String get qiyamLastThirdDetail => 'Moves with Maghrib and Fajr each night';
+
+  @override
+  String get qiyamBeforeFajr => 'Time before Fajr';
+
+  @override
+  String get qiyamBeforeFajrDetail => 'Choose 30 min to 4 hours';
+
+  @override
+  String get qiyamLastThirdSummary => 'Last third of the night, every night';
+
+  @override
+  String durationHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String timeBeforeFajr(String duration) {
+    return '$duration before Fajr';
+  }
+
+  @override
+  String tonightAt(String time) {
+    return 'Tonight at $time';
+  }
+
+  @override
+  String todayAt(String time) {
+    return 'Today at $time';
+  }
+
+  @override
+  String tomorrowAt(String time) {
+    return 'Tomorrow at $time';
+  }
+
+  @override
+  String dayAt(String day, String time) {
+    return '$day at $time';
+  }
+
+  @override
+  String get startsWithRamadan => 'Starts with Ramadan';
+
+  @override
+  String get nightTimesMissing => 'No night times where you are right now';
+
+  @override
+  String get reminderIsOff => 'Off';
+
+  @override
+  String nightBarRings(String time) {
+    return 'Rings $time';
+  }
+
+  @override
+  String nightBarNotifies(String time) {
+    return '$time';
+  }
+
+  @override
+  String prayerAt(String prayer, String time) {
+    return '$prayer $time';
+  }
+
+  @override
+  String nightBarSpoken(String maghrib, String fajr, String time) {
+    return 'From Maghrib at $maghrib to Fajr at $fajr. Set for $time.';
+  }
+
+  @override
+  String get suhoorSheetHint => 'On every day of Ramadan';
+
+  @override
+  String get suhoorHowLong => 'How long before Fajr';
+
+  @override
+  String get iftarSheetHint =>
+      'On every day of Ramadan, at Maghrib or a little before';
+
+  @override
+  String get alarmOption => 'Alarm';
+
+  @override
+  String get notificationOption => 'Notification';
+
+  @override
+  String get alarmSoundLabel => 'Alarm sound';
+
+  @override
+  String get alarmSoundSystem => 'Phone\'s alarm sound';
+
+  @override
+  String get alarmSnoozeLabel => 'Snooze';
+
+  @override
+  String get alarmTry => 'Try the alarm';
+
+  @override
+  String get alarmTryStarted =>
+      'It rings in 10 seconds. Lock your phone to see it.';
+
+  @override
+  String get alarmTryFailed => 'Could not set the alarm.';
+
+  @override
+  String get alarmTryBody => 'This is how it will wake you.';
+
+  @override
+  String get alarmNotAllowed =>
+      'Your phone doesn\'t let Fasomo ring alarms yet, so this comes as a normal notification.';
+
+  @override
+  String get alarmAllow => 'Allow alarms';
+
+  @override
+  String get alarmLockScreenOff =>
+      'It rings, but can\'t show on the lock screen yet.';
+
+  @override
+  String get alarmUnsupported =>
+      'Apps can ring alarms only from iOS 26. On this version you get three notifications in a row, which silent mode can mute.';
+
+  @override
+  String get alarmPermissionTitle => 'Let Fasomo wake you';
+
+  @override
+  String get alarmPermissionBody =>
+      'Your phone needs your permission before an app can ring as an alarm.';
+
+  @override
+  String get alarmPermissionExact => 'Alarms and reminders';
+
+  @override
+  String get alarmPermissionExactDetail =>
+      'Rings at the exact minute, even when your phone is asleep.';
+
+  @override
+  String get alarmPermissionLock => 'Show on the lock screen';
+
+  @override
+  String get alarmPermissionLockDetail =>
+      'Lets you stop or snooze without unlocking.';
+
+  @override
+  String get alarmPermissionAllow => 'Allow';
+
+  @override
+  String get alarmPermissionAllowed => 'Allowed';
+
+  @override
+  String get alarmPermissionNote =>
+      'Without these, you\'ll get a normal notification. It can arrive late, and silent mode can mute it.';
+
+  @override
+  String get alarmPermissionDone => 'Done';
+
+  @override
+  String get alarmPermissionSkip => 'Use notifications instead';
+
+  @override
+  String coverageTitle(String date) {
+    return 'Set until $date';
+  }
+
+  @override
+  String get coverageBody =>
+      'More are added each time you open the app. We\'ll remind you before they run out.';
+
+  @override
+  String get qiyamLastThirdNotificationTitle =>
+      'The last third of the night has begun';
+
+  @override
+  String get qiyamNotificationTitle => 'Time for Qiyam';
+
+  @override
+  String qiyamNotificationBody(String time) {
+    return 'Fajr is at $time.';
+  }
+
+  @override
+  String get qiyamSuhoorNotificationTitle => 'Time for Qiyam and suhoor';
+
+  @override
+  String get alarmStop => 'Stop';
+
+  @override
+  String alarmSnooze(int minutes) {
+    return 'Snooze $minutes min';
+  }
+
+  @override
+  String get runOutAlarmsTitle => 'Your alarms end in 3 days';
+
+  @override
+  String get runOutAlarmsBody =>
+      'Open Fasomo to keep your alarms and fasting reminders coming.';
+
+  @override
+  String get runOutAlarmsLastTitle => 'Tonight is your last alarm';
+
+  @override
+  String get runOutAlarmsLastBody =>
+      'Open Fasomo now, or your alarms will stop after tonight.';
+
+  @override
+  String get runOutRemindersTitle => 'Your reminders end in 3 days';
+
+  @override
+  String get runOutRemindersBody => 'Open Fasomo to keep them coming.';
+
+  @override
+  String get runOutRemindersLastTitle => 'Your reminders are about to stop';
+
+  @override
+  String get runOutRemindersLastBody => 'Open Fasomo now to keep them coming.';
 }

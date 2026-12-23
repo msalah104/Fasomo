@@ -1,9 +1,19 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:clock/clock.dart';
+import 'package:fasomo/core/alarms/alarm_style.dart';
+import 'package:fasomo/core/calendar/fasting_calendar.dart';
+import 'package:fasomo/core/calendar/hijri_converter.dart';
 import 'package:fasomo/core/error/failures.dart';
 import 'package:fasomo/core/error/result.dart';
+import 'package:fasomo/core/location/geo_point.dart';
+import 'package:fasomo/core/prayer/night.dart';
+import 'package:fasomo/core/prayer/usecases/get_upcoming_nights.dart';
 import 'package:fasomo/core/theme/app_theme.dart';
 import 'package:fasomo/core/usecases/usecase.dart';
 import 'package:fasomo/features/ramadan/domain/entities/suhoor_iftar_settings.dart';
+import 'package:fasomo/features/ramadan/domain/repositories/suhoor_iftar_settings_repository.dart';
+import 'package:fasomo/features/ramadan/domain/suhoor_iftar_reminder_source.dart';
+import 'package:fasomo/features/ramadan/domain/usecases/get_next_meals.dart';
 import 'package:fasomo/features/ramadan/domain/usecases/get_suhoor_iftar_settings.dart';
 import 'package:fasomo/features/ramadan/domain/usecases/save_suhoor_iftar_settings.dart';
 import 'package:fasomo/features/ramadan/presentation/bloc/suhoor_iftar_bloc.dart';
@@ -14,9 +24,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/fake_alarm_ui.dart';
+import '../../../helpers/fake_location_repository.dart';
+import '../../../helpers/fake_prayer_settings_repository.dart';
+
 class _MockGet extends Mock implements GetSuhoorIftarSettings;
 
 class _MockSave extends Mock implements SaveSuhoorIftarSettings;
+
+class _MockNights extends Mock implements GetUpcomingNights;
+
+class _MockNextMeals extends Mock implements GetNextMeals;
 
 class _MockSuhoorIftarBloc extends MockBloc<SuhoorIftarEvent, SuhoorIftarState>
     implements SuhoorIftarBloc;
@@ -33,16 +51,26 @@ void main() {
   group('SuhoorIftarBloc', () {
     late _MockGet get;
     late _MockSave save;
+    late _MockNights nights;
+    late _MockNextMeals nextMeals;
 
     setUp(() {
       get = _MockGet();
       save = _MockSave();
+      nights = _MockNights();
+      nextMeals = _MockNextMeals();
+      when(() => nights(any())).thenReturn(const []);
+      when(() => nextMeals(any())).thenReturn(NextMeals.none);
       when(() => get(any())).thenReturn(const Ok(SuhoorIftarSettings.defaults));
       when(() => save(any())).thenAnswer((_) async => const Ok(null));
     });
 
-    SuhoorIftarBloc build() =>
-        SuhoorIftarBloc(getSettings: get, saveSettings: save);
+    SuhoorIftarBloc build() => SuhoorIftarBloc(
+      getSettings: get,
+      saveSettings: save,
+      getUpcomingNights: nights,
+      getNextMeals: nextMeals,
+    );
 
     blocTest<SuhoorIftarBloc, SuhoorIftarState>(
       'a reload reads the saved settings again, e.g. after a restore',
@@ -59,6 +87,30 @@ void main() {
         ),
       ],
       verify: (_) => verifyNever(() => save(any())),
+    );
+
+    blocTest<SuhoorIftarBloc, SuhoorIftarState>(
+      'the next times follow once a change is saved',
+      build: build,
+      act: (bloc) {
+        when(
+          () => nextMeals(any()),
+        ).thenReturn(NextMeals(suhoor: DateTime(2027, 2, 9, 4)));
+        bloc.add(
+          const SuhoorIftarSettingsChanged(
+            SuhoorIftarSettings(suhoorMinutesBeforeFajr: 60),
+          ),
+        );
+      },
+      expect: () => [
+        const SuhoorIftarState(
+          settings: SuhoorIftarSettings(suhoorMinutesBeforeFajr: 60),
+        ),
+        SuhoorIftarState(
+          settings: const SuhoorIftarSettings(suhoorMinutesBeforeFajr: 60),
+          next: NextMeals(suhoor: DateTime(2027, 2, 9, 4)),
+        ),
+      ],
     );
 
     test('starts from the saved settings, or the defaults', () {
@@ -124,19 +176,30 @@ void main() {
     );
   });
 
-  group('the Reminders tab card and sheet', () {
+  group('the Reminders tab cards and sheets', () {
     late _MockSuhoorIftarBloc bloc;
+    final night = Night(
+      maghrib: DateTime(2027, 2, 8, 17, 50).toUtc(),
+      fajr: DateTime(2027, 2, 9, 5).toUtc(),
+    );
+
+    void given(
+      SuhoorIftarSettings settings, {
+      NextMeals next = NextMeals.none,
+    }) => when(() => bloc.state).thenReturn(
+      SuhoorIftarState(settings: settings, night: night, next: next),
+    );
 
     setUp(() {
       bloc = _MockSuhoorIftarBloc();
-      when(
-        () => bloc.state,
-      ).thenReturn(
-        const SuhoorIftarState(settings: SuhoorIftarSettings.defaults),
-      );
+      given(SuhoorIftarSettings.defaults);
     });
 
     Future<void> pump(WidgetTester tester, {String language = 'en'}) async {
+      tester.view
+        ..physicalSize = const Size(390, 1000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         BlocProvider<SuhoorIftarBloc>.value(
           value: bloc,
@@ -145,79 +208,80 @@ void main() {
             locale: Locale(language),
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
-            home: const Scaffold(body: SuhoorIftarReminderCard()),
+            home: const Scaffold(
+              body: SuhoorIftarReminderCards(alarmUi: FakeAlarmUi()),
+            ),
           ),
         ),
       );
       await tester.pumpAndSettle();
     }
 
-    testWidgets('summarises what is on', (tester) async {
-      await pump(tester);
-      expect(find.text('Suhoor and iftar'), findsOneWidget);
-      expect(
-        find.text('Suhoor: 45 min before Fajr · Iftar: At Maghrib'),
-        findsOneWidget,
-      );
-    });
+    void verifyChange(SuhoorIftarSettings settings) => verify(
+      () => bloc.add(SuhoorIftarSettingsChanged(settings)),
+    ).called(1);
 
-    testWidgets('says Off when both are off', (tester) async {
-      when(() => bloc.state).thenReturn(
-        const SuhoorIftarState(
-          settings: SuhoorIftarSettings(
-            suhoorEnabled: false,
-            iftarEnabled: false,
+    testWidgets('say when each comes next', (tester) async {
+      await withClock(Clock.fixed(DateTime(2027, 2, 8, 12)), () async {
+        given(
+          SuhoorIftarSettings.defaults,
+          next: NextMeals(
+            suhoor: DateTime(2027, 2, 9, 4, 15),
+            iftar: DateTime(2027, 2, 8, 17, 50),
           ),
-        ),
-      );
-      await pump(tester);
-      expect(find.text('Off'), findsOneWidget);
-      expect(find.byIcon(Icons.notifications_off_outlined), findsOneWidget);
+        );
+        await pump(tester);
+      });
+      expect(find.textContaining('Tonight at 4:15'), findsOneWidget);
+      expect(find.text('45 min before Fajr'), findsOneWidget);
+      expect(find.text('badge-alarm'), findsOneWidget);
+      expect(find.textContaining('Today at 5:50'), findsOneWidget);
+      expect(find.text('At Maghrib'), findsOneWidget);
+      expect(find.text('badge-notification'), findsOneWidget);
     });
 
-    testWidgets('the sheet changes lead times and switches', (tester) async {
+    testWidgets('say that they start with Ramadan, or are off', (tester) async {
+      given(const SuhoorIftarSettings(iftarEnabled: false));
       await pump(tester);
-      await tester.tap(find.text('Suhoor and iftar'));
+      expect(find.text('Starts with Ramadan'), findsOneWidget);
+      expect(find.text('Off'), findsOneWidget);
+    });
+
+    testWidgets('the switches turn each one off', (tester) async {
+      await pump(tester);
+      await tester.tap(find.byType(Switch).first);
+      verifyChange(const SuhoorIftarSettings(suhoorEnabled: false));
+      await tester.tap(find.byType(Switch).last);
+      verifyChange(const SuhoorIftarSettings(iftarEnabled: false));
+    });
+
+    testWidgets('the suhoor sheet offers up to 3 hours', (tester) async {
+      await pump(tester);
+      await tester.tap(find.text('Suhoor'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Fajr and Maghrib'), findsOneWidget);
-      await tester.tap(find.text('30 min before Fajr'));
-      await tester.tap(find.text('5 min before Maghrib'));
+      expect(find.textContaining('Rings 4:15'), findsOneWidget);
+      await tester.tap(find.text('3 h'));
+      verifyChange(const SuhoorIftarSettings(suhoorMinutesBeforeFajr: 180));
+      await tester.tap(find.text('1 h 30 min'));
+      verifyChange(const SuhoorIftarSettings(suhoorMinutesBeforeFajr: 90));
       await tester.tap(find.text('Also on other fasting days'));
-      await tester.tap(find.text('Iftar'));
-      await tester.pump();
-
-      verify(
-        () => bloc.add(
-          const SuhoorIftarSettingsChanged(
-            SuhoorIftarSettings(suhoorMinutesBeforeFajr: 30),
-          ),
-        ),
-      ).called(1);
-      verify(
-        () => bloc.add(
-          const SuhoorIftarSettingsChanged(
-            SuhoorIftarSettings(iftarMinutesBeforeMaghrib: 5),
-          ),
-        ),
-      ).called(1);
-      verify(
-        () => bloc.add(
-          const SuhoorIftarSettingsChanged(
-            SuhoorIftarSettings(onOtherFastingDays: true),
-          ),
-        ),
-      ).called(1);
-      verify(
-        () => bloc.add(
-          const SuhoorIftarSettingsChanged(
-            SuhoorIftarSettings(iftarEnabled: false),
-          ),
-        ),
-      ).called(1);
+      verifyChange(const SuhoorIftarSettings(onOtherFastingDays: true));
+      await tester.tap(find.text('options-suhoor'));
+      verifyChange(
+        const SuhoorIftarSettings(suhoorAlarm: AlarmStyle(rings: false)),
+      );
     });
 
-    testWidgets('reports a change that could not be saved', (tester) async {
+    testWidgets('the iftar sheet changes its lead time', (tester) async {
+      await pump(tester);
+      await tester.tap(find.text('Iftar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('5 min before Maghrib'));
+      verifyChange(const SuhoorIftarSettings(iftarMinutesBeforeMaghrib: 5));
+    });
+
+    testWidgets('report a change that could not be saved', (tester) async {
       whenListen(
         bloc,
         Stream.value(
@@ -236,20 +300,48 @@ void main() {
 
     testWidgets('in Arabic, right to left', (tester) async {
       await pump(tester, language: 'ar');
-      expect(find.text('السحور والإفطار'), findsOneWidget);
+      expect(find.text('قبل الفجر بـ45 د'), findsOneWidget);
       expect(
-        find.text('السحور: قبل الفجر بـ45 د · الإفطار: عند المغرب'),
-        findsOneWidget,
-      );
-      expect(
-        Directionality.of(tester.element(find.text('السحور والإفطار'))),
+        Directionality.of(tester.element(find.text('السحور'))),
         TextDirection.rtl,
       );
-
-      await tester.tap(find.text('السحور والإفطار'));
+      await tester.tap(find.text('السحور'));
       await tester.pumpAndSettle();
       expect(find.text('في أيام الصيام الأخرى أيضًا'), findsOneWidget);
-      expect(find.text('قبل المغرب بـ10 د'), findsOneWidget);
+    });
+  });
+
+  group('GetNextMeals', () {
+    test('is the first of each still to come', () {
+      final next = _nextMealsAt(DateTime(2027, 2, 10, 12));
+      expect(next.iftar!.isAfter(DateTime(2027, 2, 10, 12)), isTrue);
+      expect(next.suhoor!.isAfter(DateTime(2027, 2, 10, 12)), isTrue);
+      expect(
+        next.suhoor!.difference(DateTime(2027, 2, 10, 12)).inHours,
+        lessThan(36),
+      );
+    });
+
+    test('is nothing with Ramadan far away', () {
+      expect(_nextMealsAt(DateTime(2026, 6)), NextMeals.none);
     });
   });
 }
+
+NextMeals _nextMealsAt(DateTime now) {
+  final get = _MockGetRepository();
+  when(
+    get.getSettings,
+  ).thenReturn(const Ok(SuhoorIftarSettings.defaults));
+  return GetNextMeals(
+    source: SuhoorIftarReminderSource(
+      settings: get,
+      prayerSettings: FakePrayerSettingsRepository(),
+      locationRepository: FakeLocationRepository(GeoPoint.makkah),
+      calendar: const FastingCalendar(UmmAlQuraHijriConverter()),
+    ),
+    clock: Clock.fixed(now),
+  )(const NoParams());
+}
+
+class _MockGetRepository extends Mock implements SuhoorIftarSettingsRepository;

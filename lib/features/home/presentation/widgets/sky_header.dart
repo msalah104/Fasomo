@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:fasomo/core/error/failures.dart';
 import 'package:fasomo/core/presentation/date_formatter.dart';
-import 'package:fasomo/core/presentation/location/city_picker_page.dart';
-import 'package:fasomo/core/presentation/location/location_choice_sheet.dart';
 import 'package:fasomo/core/presentation/logo_mark.dart';
 import 'package:fasomo/core/theme/sky_palette.dart';
 import 'package:fasomo/features/home/domain/entities/hijri_date_info.dart';
 import 'package:fasomo/features/home/domain/entities/sky_scene.dart';
 import 'package:fasomo/features/home/presentation/bloc/sky_bloc.dart';
+import 'package:fasomo/features/home/presentation/change_location.dart';
 import 'package:fasomo/features/home/presentation/sky_text.dart';
 import 'package:fasomo/features/home/presentation/widgets/location_chip.dart';
 import 'package:fasomo/features/home/presentation/widgets/sky_painter.dart';
@@ -82,37 +81,13 @@ class _SkyHeaderState extends State<SkyHeader> {
 
   SkyBloc get _bloc => context.read<SkyBloc>();
 
-  Future<void> _changeLocation() async {
-    final bloc = _bloc;
-    final choice = await LocationChoiceSheet.show(context);
-    if (!mounted) return;
-    switch (choice) {
-      case LocationChoice.device:
-        bloc.add(const SkyDeviceLocationRequested());
-      case LocationChoice.city:
-        await _pickCity();
-      case null:
-        break;
-    }
-  }
-
-  Future<void> _pickCity() async {
-    final bloc = _bloc;
-    final location = bloc.state.scene.location;
-    final city = await CityPickerPage.show(
-      context,
-      selected: location.isApproximate ? null : location.city,
-    );
-    if (city != null) bloc.add(SkyCityChosen(city));
-  }
-
   void _showFailure(BuildContext context, SkyState state) {
     final failure = state.locationFailure;
     if (failure == null) return;
     final localization = AppLocalizations.of(context);
     final chooseCity = SnackBarAction(
       label: localization.locationChooseCity,
-      onPressed: () => unawaited(_pickCity()),
+      onPressed: () => unawaited(pickCity(this.context)),
     );
     final (message, action) = switch (failure) {
       LocationPermissionDenied(permanently: true) => (
@@ -162,7 +137,7 @@ class _SkyHeaderState extends State<SkyHeader> {
                       location: state.scene.location,
                       isLocating: state.isLocating,
                       palette: palette,
-                      onPressed: () => unawaited(_changeLocation()),
+                      onPressed: () => unawaited(changeLocation(context)),
                     ),
                   ),
                 ),

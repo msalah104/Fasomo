@@ -1,5 +1,9 @@
 import 'package:clock/clock.dart';
 import 'package:fasomo/app/reminder_onboarding_handoff.dart';
+import 'package:fasomo/core/alarms/alarm_gateway.dart';
+import 'package:fasomo/core/alarms/alarm_reconciler.dart';
+import 'package:fasomo/core/alarms/sync_alarms.dart';
+import 'package:fasomo/core/alarms/try_alarm.dart';
 import 'package:fasomo/core/backup/backup_file_gateway.dart';
 import 'package:fasomo/core/backup/backup_service.dart';
 import 'package:fasomo/core/backup/backup_snapshot_store.dart';
@@ -26,9 +30,11 @@ import 'package:fasomo/core/prayer/prayer_backup_section.dart';
 import 'package:fasomo/core/prayer/prayer_settings_repository.dart';
 import 'package:fasomo/core/prayer/prayer_settings_repository_impl.dart';
 import 'package:fasomo/core/prayer/usecases/get_prayer_settings.dart';
+import 'package:fasomo/core/prayer/usecases/get_upcoming_nights.dart';
 import 'package:fasomo/core/prayer/usecases/save_prayer_settings.dart';
 import 'package:fasomo/core/push/push_messaging.dart';
 import 'package:fasomo/core/push/sync_announcement_topic.dart';
+import 'package:fasomo/core/services/alarms/alarm_kit_gateway.dart';
 import 'package:fasomo/core/services/backup/platform_backup_file_gateway.dart';
 import 'package:fasomo/core/services/home_widget/home_widget_plugin_gateway.dart';
 import 'package:fasomo/core/services/notifications/fln_notification_gateway.dart';
@@ -41,6 +47,7 @@ import 'package:fasomo/core/share/widget_image_renderer.dart';
 import 'package:fasomo/core/time/minute_ticker.dart';
 import 'package:fasomo/core/widget/home_widget_gateway.dart';
 import 'package:fasomo/core/widget/sync_home_widget.dart';
+import 'package:fasomo/features/alarms/presentation/bloc/alarm_access_bloc.dart';
 import 'package:fasomo/features/backup/domain/usecases/export_backup.dart';
 import 'package:fasomo/features/backup/domain/usecases/restore_backup.dart';
 import 'package:fasomo/features/backup/presentation/bloc/backup_bloc.dart';
@@ -76,12 +83,20 @@ import 'package:fasomo/features/onboarding/domain/usecases/complete_onboarding.d
 import 'package:fasomo/features/onboarding/domain/usecases/is_onboarding_completed.dart';
 import 'package:fasomo/features/onboarding/domain/usecases/start_onboarding.dart';
 import 'package:fasomo/features/onboarding/presentation/bloc/onboarding_bloc.dart';
+import 'package:fasomo/features/qiyam/data/backup/qiyam_backup_section.dart';
+import 'package:fasomo/features/qiyam/data/repositories/qiyam_settings_repository_impl.dart';
+import 'package:fasomo/features/qiyam/domain/qiyam_reminder_source.dart';
+import 'package:fasomo/features/qiyam/domain/repositories/qiyam_settings_repository.dart';
+import 'package:fasomo/features/qiyam/domain/usecases/get_qiyam_settings.dart';
+import 'package:fasomo/features/qiyam/domain/usecases/save_qiyam_settings.dart';
+import 'package:fasomo/features/qiyam/presentation/bloc/qiyam_bloc.dart';
 import 'package:fasomo/features/ramadan/data/backup/ramadan_backup_section.dart';
 import 'package:fasomo/features/ramadan/data/repositories/ramadan_checklist_repository_impl.dart';
 import 'package:fasomo/features/ramadan/data/repositories/suhoor_iftar_settings_repository_impl.dart';
 import 'package:fasomo/features/ramadan/domain/repositories/ramadan_checklist_repository.dart';
 import 'package:fasomo/features/ramadan/domain/repositories/suhoor_iftar_settings_repository.dart';
 import 'package:fasomo/features/ramadan/domain/suhoor_iftar_reminder_source.dart';
+import 'package:fasomo/features/ramadan/domain/usecases/get_next_meals.dart';
 import 'package:fasomo/features/ramadan/domain/usecases/get_ramadan_checklist.dart';
 import 'package:fasomo/features/ramadan/domain/usecases/get_ramadan_overview.dart';
 import 'package:fasomo/features/ramadan/domain/usecases/get_suhoor_iftar_settings.dart';
@@ -135,6 +150,7 @@ import 'package:fasomo/features/tracker/domain/usecases/set_extra_qada_owed.dart
 import 'package:fasomo/features/tracker/domain/usecases/set_make_up_fast.dart';
 import 'package:fasomo/features/tracker/domain/usecases/set_ramadan_day_missed.dart';
 import 'package:fasomo/features/tracker/presentation/bloc/tracker_bloc.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -152,6 +168,9 @@ final class PlatformServices {
     required this.tonePreview,
     required this.push,
     required this.homeWidget,
+    required this.alarms,
+    required this.alarmAccess,
+    this.ringingAlarms = const NoRingingAlarms(),
   });
 
   final NotificationGateway notifications;
@@ -159,6 +178,11 @@ final class PlatformServices {
   final NotificationTonePreview tonePreview;
   final PushMessaging push;
   final HomeWidgetGateway homeWidget;
+  final AlarmGateway alarms;
+  final AlarmAccessGateway alarmAccess;
+
+  /// Where the app draws the ringing screen itself (Android).
+  final RingingAlarms ringingAlarms;
 }
 
 /// The composition root: the only place concrete implementations are chosen.
@@ -332,6 +356,7 @@ Future<void> init({PlatformServices? platform}) async {
           LocationBackupSection(sl()),
           PrayerBackupSection(sl()),
           RamadanBackupSection(checklist: sl(), reminders: sl()),
+          QiyamBackupSection(sl()),
         ],
         snapshots: sl(),
         clock: sl(),
@@ -453,8 +478,14 @@ Future<void> init({PlatformServices? platform}) async {
       () => RamadanChecklistRepositoryImpl(sharedPreferences: sl()),
     )
     ..registerFactory(
-      () => SuhoorIftarBloc(getSettings: sl(), saveSettings: sl()),
+      () => SuhoorIftarBloc(
+        getSettings: sl(),
+        saveSettings: sl(),
+        getUpcomingNights: sl(),
+        getNextMeals: sl(),
+      ),
     )
+    ..registerLazySingleton(() => GetNextMeals(source: sl(), clock: sl()))
     ..registerLazySingleton(() => GetSuhoorIftarSettings(sl()))
     ..registerLazySingleton(() => SaveSuhoorIftarSettings(sl()))
     ..registerLazySingleton<SuhoorIftarSettingsRepository>(
@@ -469,6 +500,36 @@ Future<void> init({PlatformServices? platform}) async {
       ),
     );
 
+  // --- Qiyam ---
+  sl
+    ..registerFactory(
+      () => QiyamBloc(
+        getSettings: sl(),
+        saveSettings: sl(),
+        getUpcomingNights: sl(),
+        clock: sl(),
+      ),
+    )
+    ..registerLazySingleton(() => GetQiyamSettings(sl()))
+    ..registerLazySingleton(() => SaveQiyamSettings(sl()))
+    ..registerLazySingleton<QiyamSettingsRepository>(
+      () => QiyamSettingsRepositoryImpl(sharedPreferences: sl()),
+    )
+    ..registerLazySingleton(
+      () => QiyamReminderSource(
+        settings: sl(),
+        prayerSettings: sl(),
+        locationRepository: sl(),
+      ),
+    )
+    ..registerLazySingleton(
+      () => GetUpcomingNights(
+        prayerSettings: sl(),
+        locationRepository: sl(),
+        clock: sl(),
+      ),
+    );
+
   final services = platform ?? await _devicePlatformServices();
   sl
     ..registerLazySingleton<NotificationGateway>(() => services.notifications)
@@ -479,6 +540,15 @@ Future<void> init({PlatformServices? platform}) async {
       () => services.tonePreview,
     )
     ..registerLazySingleton(() => NotificationReconciler(sl()))
+    // --- Alarms ---
+    ..registerFactory(() => AlarmAccessBloc(gateway: sl(), tryAlarm: sl()))
+    ..registerLazySingleton<AlarmGateway>(() => services.alarms)
+    ..registerLazySingleton<AlarmAccessGateway>(() => services.alarmAccess)
+    ..registerLazySingleton<RingingAlarms>(() => services.ringingAlarms)
+    ..registerLazySingleton(() => TryAlarm(gateway: sl(), clock: sl()))
+    ..registerLazySingleton(
+      () => SyncAlarms(access: sl(), reconciler: AlarmReconciler(sl())),
+    )
     // Every feature that schedules notifications is a source of the one sync,
     // because the reconciler owns the whole OS pending set.
     ..registerLazySingleton(
@@ -487,8 +557,10 @@ Future<void> init({PlatformServices? platform}) async {
           sl<FastingReminderSource>(),
           sl<QadaReminderSource>(),
           sl<SuhoorIftarReminderSource>(),
+          sl<QiyamReminderSource>(),
         ],
         reconciler: sl(),
+        syncAlarms: sl(),
         toneSource: sl(),
         clock: sl(),
       ),
@@ -509,11 +581,18 @@ Future<PlatformServices> _devicePlatformServices() async {
   await push.initialize();
   final homeWidget = HomeWidgetPluginGateway();
   await homeWidget.initialize();
+  final isIos = defaultTargetPlatform == TargetPlatform.iOS;
+  const alarmKit = AlarmKitGateway();
+  final androidAlarms = notifications.alarms;
   return PlatformServices(
     notifications: notifications,
     notificationPermission: notifications,
     tonePreview: notifications,
     push: push,
     homeWidget: homeWidget,
+    alarms: isIos ? alarmKit : androidAlarms,
+    alarmAccess: isIos ? alarmKit : androidAlarms,
+    // iOS draws the ringing screen itself.
+    ringingAlarms: isIos ? const NoRingingAlarms() : androidAlarms,
   );
 }

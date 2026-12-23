@@ -68,9 +68,16 @@ A Flutter app that helps Muslims keep track of the recommended (Sunnah) and obli
   - **Before Ramadan**: a countdown any number of days before it (30 and 7 by default). On a day that already has a notification, the countdown is added to its text.
   - **Suggested pace** (off by default): from the days owed and the days left before Ramadan, works out a pace ("fast 1 make-up day a week", "every day you can", or an honest "fewer days left than you owe") and schedules those days, Mondays and Thursdays first. It is re-planned as the balance changes, and the progress page shows it ("Suggested pace: 1 day a week · Next: Thu, Nov 5").
   - At 8:00 PM the evening before or 7:00 AM on the day. They skip Ramadan, the Eids, Tashreeq and days already fasted, and stop once nothing is owed.
-- **Suhoor and iftar**: on by default in Ramadan, timed from each day's prayer times where you are: suhoor 45 minutes before Fajr (15, 30, 45, 60 or 90) and iftar at Maghrib (or 5, 10 or 15 minutes before) — "Suhoor ends in 45 minutes · Fajr is at 5:16 AM". Optionally on every other recommended fasting day too. Set up from the Reminders tab; they follow a new location or prayer setting at once.
+- **Qiyam alarm** (off by default), every night of the year: at the start of the last third of the night, worked out from that night's Maghrib and Fajr, or 30 minutes to 4 hours before Fajr.
+- **Suhoor**: on by default in Ramadan, 45 minutes before Fajr (15 minutes to 3 hours), as an alarm or a notification. **Iftar**: a notification at Maghrib (or 5, 10 or 15 minutes before). Optionally on every other recommended fasting day too. All follow a new location or prayer setting at once; until you set a location, the Reminders tab says the times are for Makkah.
+- **Real alarms** for Qiyam and suhoor: they ring until you stop them, with a 10-minute snooze, their own sound and a "Try the alarm" button. Qiyam and suhoor within 15 minutes of each other ring once.
+  - **Android**: rings on the alarm volume for up to 10 minutes, with a full-screen Stop and Snooze over the lock screen. It needs "Alarms & reminders" and, from Android 14, "Full screen notifications"; the app explains both and asks when you turn an alarm on.
+  - **iPhone, iOS 26 and later**: a full-screen system alarm (AlarmKit) with Stop and Snooze, after one permission question.
+  - **iPhone, before iOS 26**: apps can't ring alarms, so each comes as three notifications two minutes apart, and the app says so.
+  - Until alarms are allowed, each comes as a normal notification, and its card says "Notification".
+- **A notice before they run out**: alarms are set 14 days ahead and reminders up to 60. If you don't open the app, a notification asks you to 3 days before the last one and again on the last evening. The Reminders tab shows how far ahead they are set.
 - **Reminder sound**: Settings › Notifications lets you pick the system default, one of three bundled tones (Soft chime, Bell, Gentle) or vibrate only (silent on iPhone, which can't vibrate without a sound). Each option can be tried first. On Android each tone has its own notification channel, and changing the tone reschedules every pending reminder. The tones are synthesized by `tool/tones/generate_tones.py`.
-- **Reliable scheduling**: reminders are re-synced whenever the app opens or returns to the foreground, after every change and when the language changes. Up to 50 upcoming reminders (60 days ahead) are kept scheduled, which stays under the iOS limit of 64.
+- **Reliable scheduling**: reminders are re-synced whenever the app opens or returns to the foreground, after every change and when the language changes. Up to 50 upcoming notifications (60 days ahead) are kept scheduled, which stays under the iOS limit of 64.
 - Since reminders start on, notification permission is asked once, when the app first opens. Turning a reminder back on asks again if it was refused.
 
 ### 📣 Announcements
@@ -90,7 +97,7 @@ A Flutter app that helps Muslims keep track of the recommended (Sunnah) and obli
 - **Hijri date adjustment**: if your country starts months by local moon sighting, shift the Hijri date by −2 to +2 days (+1 moves the Hijri date one day forward). A preview shows today's date as it will appear. The calendar, fasting days, progress and reminders all move together right away.
 
 ### 💾 Backup and restore
-- **Export backup** in Settings saves your reminders, settings, location, prayer settings, suhoor and iftar reminders, Ramadan checklists and fasting log (fasted days, make-up fasts, Ramadan days missed, days owed, make-up reminders) to a versioned JSON file through the share sheet; no account needed. The file is not encrypted.
+- **Export backup** in Settings saves your reminders, settings, location, prayer settings, Qiyam, suhoor and iftar settings, Ramadan checklists and fasting log (fasted days, make-up fasts, Ramadan days missed, days owed, make-up reminders) to a versioned JSON file through the share sheet; no account needed. The file is not encrypted.
 - **Restore from file** on another phone, after a confirmation. It is all or nothing: a file from a newer app version, a damaged file or a checksum mismatch is refused, every part is checked before anything is written, and if any write fails everything is put back. Language, theme and reminders apply at once.
 
 ### 🌐 Language
@@ -179,6 +186,8 @@ flutter test tool/screenshots/app_screenshots_test.dart --dart-define=SHOT_DIR=b
 
 Reminders need a real fasting day ahead, so the quickest check is to enable **Monday & Thursday** with a **Custom** time a few minutes from now on the day before a Monday or Thursday. Android emulators and iOS simulators deliver scheduled notifications, but survival across reboot and battery optimisation can only be confirmed on real devices.
 
+For the Qiyam and suhoor alarms, use **Try the alarm** in their settings: it rings a real one after 10 seconds.
+
 ## Architecture
 
 Clean architecture, organised by feature, with **BLoC** for state and **GetIt** for dependency injection. See `CLAUDE.md` for the project conventions.
@@ -191,6 +200,7 @@ lib/
 │   ├── calendar/           # Pure Hijri dates, conversion, fasting rules
 │   ├── location/           # The saved location, bundled cities, device fix
 │   ├── prayer/             # Pure prayer times, methods, prayer settings
+│   ├── alarms/             # Pure alarm planning, the alarm ports, reconcile
 │   ├── notifications/      # Pure reminder scheduling, the gateway port, reconcile
 │   ├── services/           # Platform adapters (flutter_local_notifications, time zone)
 │   ├── error/              # Result<T, F> and sealed Failure types
@@ -198,17 +208,19 @@ lib/
 │   ├── presentation/       # Shared labels, fasting-type colours and icons, date text
 │   └── theme/              # Hilal tokens: primitives, AppColors, AppShapes, buildAppTheme
 ├── features/
-│   ├── home/  calendar/  reminders/  tracker/  ramadan/  settings/  about/
+│   ├── home/  calendar/  reminders/  tracker/  ramadan/  qiyam/  alarms/  settings/  about/
 │   │   ├── domain/         # Entities, repository interfaces, use cases (pure Dart)
 │   │   ├── data/           # Repository implementations
 │   │   └── presentation/   # Blocs, pages, widgets
+├── native/                 # The app's own platform channels
 ├── l10n/                   # app_en.arb, app_ar.arb (+ generated/)
 └── main.dart
 ```
 
 - **Typed errors**: repositories return `Result<T, Failure>` and never throw for expected failures. Blocs switch on the result exhaustively.
 - **Injected clock**: domain and data code read "now" from `package:clock`, so date logic is tested with fixed times.
-- **Notifications** follow one path: one core sync asks every reminder source (the fasting reminders, the make-up reminders, and suhoor and iftar) for its occurrences, composes them into notifications (merging same-day ones) and reconciles that desired set against the OS pending set. Ids are deterministic, so an unchanged sync does nothing and an edit reschedules. Only `fln_notification_gateway.dart` imports the plugin.
+- **Notifications** follow one path: one core sync asks every reminder source (the fasting reminders, the make-up reminders, suhoor and iftar, and Qiyam) for its occurrences, composes them into notifications (merging same-day ones) and reconciles that desired set against the OS pending set. Ids are deterministic, so an unchanged sync does nothing and an edit reschedules. Only `fln_notification_gateway.dart` imports the plugin.
+- **Alarms** are part of that same sync: whatever the phone allows to ring goes to the `AlarmGateway` port (flutter_local_notifications on Android, AlarmKit through `lib/native/alarm_channel.dart` on iOS), and whatever it refuses falls back to a notification. On iOS the widget extension must keep `FasomoAlarmActivity`: without that Live Activity a ringing alarm shows nothing on screen.
 - **Push** goes through the `PushMessaging` port in `core/push/`; only `fcm_push_messaging.dart` imports `firebase_messaging`. `SyncAnnouncementTopic` keeps the device on one language topic.
 
 ## Tech Stack
@@ -235,10 +247,12 @@ lib/
 - `RECEIVE_BOOT_COMPLETED`: restore scheduled reminders after a restart
 - `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `com.google.android.c2dm.permission.RECEIVE`: added by `firebase_messaging` to receive push announcements.
 - `ACCESS_COARSE_LOCATION`: optional, asked only when you tap "Use my location" on the sky. Approximate location is enough; it is rounded to about 1 km and stays on the device.
-- `SCHEDULE_EXACT_ALARM`: optional. If granted, reminders fire at the exact minute; otherwise they use inexact alarms that may arrive a few minutes late. `USE_EXACT_ALARM` is deliberately not declared, because Google Play restricts it to alarm-clock apps.
+- `SCHEDULE_EXACT_ALARM`: optional. If granted, reminders fire at the exact minute; otherwise they use inexact alarms that may arrive a few minutes late, and the Qiyam and suhoor alarms come as normal notifications. `USE_EXACT_ALARM` is deliberately not declared, because Google Play restricts it to alarm-clock apps.
+- `USE_FULL_SCREEN_INTENT`: optional. Shows a ringing alarm over the lock screen; Android 14+ asks the user. Google Play wants a declaration for it in the Play Console.
 
 ### iOS
 - Notification permission, requested when you enable a reminder.
+- Alarms (AlarmKit, iOS 26+): optional, asked when you turn on a Qiyam or suhoor alarm.
 - Location when in use: optional, asked only when you tap "Use my location".
 - Add to photo library: only used if you choose "Save Image" from the share sheet.
 

@@ -1,3 +1,12 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' show DartPluginRegistrant;
+
+import 'package:clock/clock.dart';
+import 'package:fasomo/core/alarms/alarm_access.dart';
+import 'package:fasomo/core/alarms/alarm_gateway.dart';
+import 'package:fasomo/core/alarms/alarm_payload.dart';
+import 'package:fasomo/core/alarms/scheduled_alarm.dart';
 import 'package:fasomo/core/constants/app_constants.dart';
 import 'package:fasomo/core/error/failures.dart';
 import 'package:fasomo/core/error/result.dart';
@@ -7,11 +16,15 @@ import 'package:fasomo/core/notifications/notification_tone.dart';
 import 'package:fasomo/core/notifications/scheduled_notification.dart';
 import 'package:fasomo/core/push/push_messaging.dart';
 import 'package:fasomo/core/services/notifications/notification_tone_channel.dart';
+import 'package:fasomo/native/alarm_channel.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-/// The only file that imports `flutter_local_notifications`.
+part 'fln_alarm_gateway.dart';
+
+/// The only library that imports `flutter_local_notifications`; its alarms
+/// are in the part file.
 class FlnNotificationGateway
     implements
         NotificationGateway,
@@ -23,6 +36,9 @@ class FlnNotificationGateway
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
+
+  /// The Android alarms, which the same plugin rings.
+  late final FlnAlarmGateway alarms = FlnAlarmGateway(_plugin);
 
   /// Reminder details for [tone]. Android creates the tone's channel the
   /// first time a notification is posted to it.
@@ -86,6 +102,8 @@ class FlnNotificationGateway
           requestSoundPermission: false,
         ),
       ),
+      onDidReceiveNotificationResponse: alarms.onResponse,
+      onDidReceiveBackgroundNotificationResponse: onAlarmActionInBackground,
     );
     // Created up front: push messages that arrive in the background are
     // posted by the OS to this channel before any Dart code runs.
@@ -176,7 +194,11 @@ class FlnNotificationGateway
   Future<Result<Set<int>, NotificationFailure>> getPending() async {
     try {
       final pending = await _plugin.pendingNotificationRequests();
-      return Ok({for (final request in pending) request.id});
+      return Ok({
+        for (final request in pending)
+          // Alarms share the plugin, but have a reconcile of their own.
+          if (!AlarmPayload.isAlarm(request.payload)) request.id,
+      });
     } on PlatformException catch (e, st) {
       AppLog.error('notifications.getPending', e, st);
       return const Err(NotificationPlatformFailed('getPending'));

@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:fasomo/core/presentation/moon_path.dart';
 import 'package:fasomo/core/presentation/skyline_art.dart';
 import 'package:fasomo/core/theme/sky_palette.dart';
 import 'package:fasomo/features/home/domain/entities/sky_scene.dart';
 import 'package:fasomo/features/home/domain/sky_projection.dart';
-import 'package:fasomo/features/home/presentation/widgets/moon_path.dart';
 import 'package:fasomo/features/home/presentation/widgets/sky_layout.dart';
 import 'package:flutter/rendering.dart';
 

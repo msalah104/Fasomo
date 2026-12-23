@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:fasomo/core/alarms/alarm_style.dart';
+import 'package:fasomo/core/alarms/alarm_style_json.dart';
 import 'package:fasomo/core/error/failures.dart';
 import 'package:fasomo/core/error/result.dart';
 import 'package:fasomo/core/logging/app_log.dart';
@@ -9,8 +11,10 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Keeps the suhoor and iftar reminder settings in [SharedPreferences] as
-/// one JSON value: `{"suhoor": true, "suhoorMinutes": 45, "iftar": true,
-/// "iftarMinutes": 0, "otherDays": false}`.
+/// one JSON value: `{"suhoor": true, "suhoorMinutes": 45, "suhoorAlarm":
+/// true, "suhoorSound": "bell", "iftar": true, "iftarMinutes": 0,
+/// "otherDays": false}`. The alarm keys are missing in data saved before
+/// alarms existed, and then have their defaults.
 class SuhoorIftarSettingsRepositoryImpl
     implements SuhoorIftarSettingsRepository {
   const new({required this.sharedPreferences});
@@ -56,13 +60,27 @@ class SuhoorIftarSettingsRepositoryImpl
   static Map<String, Object?> encode(SuhoorIftarSettings settings) => {
     'suhoor': settings.suhoorEnabled,
     'suhoorMinutes': settings.suhoorMinutesBeforeFajr,
+    'suhoorAlarm': settings.suhoorAlarm.rings,
+    'suhoorSound': settings.suhoorAlarm.sound.name,
     'iftar': settings.iftarEnabled,
     'iftarMinutes': settings.iftarMinutesBeforeMaghrib,
     'otherDays': settings.onOtherFastingDays,
   };
 
   /// The settings in [json], or `null` when it is not what [encode] writes.
-  static SuhoorIftarSettings? decode(Object? json) => switch (json) {
+  static SuhoorIftarSettings? decode(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final alarm = AlarmStyleJson.decode(
+      rings: json['suhoorAlarm'],
+      sound: json['suhoorSound'],
+    );
+    return alarm == null ? null : _decode(json, alarm);
+  }
+
+  static SuhoorIftarSettings? _decode(
+    Map<String, Object?> json,
+    AlarmStyle alarm,
+  ) => switch (json) {
     {
       'suhoor': final bool suhoor,
       'suhoorMinutes': final int suhoorMinutes,
@@ -74,6 +92,7 @@ class SuhoorIftarSettingsRepositoryImpl
       SuhoorIftarSettings(
         suhoorEnabled: suhoor,
         suhoorMinutesBeforeFajr: suhoorMinutes,
+        suhoorAlarm: alarm,
         iftarEnabled: iftar,
         iftarMinutesBeforeMaghrib: iftarMinutes,
         onOtherFastingDays: otherDays,

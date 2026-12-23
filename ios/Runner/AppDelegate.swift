@@ -16,5 +16,6 @@ import UserNotifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    AlarmBridge.register(with: engineBridge.applicationRegistrar.messenger())
   }
 }

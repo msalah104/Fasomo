@@ -2,9 +2,13 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <!-- Opt-in only: the app falls back to inexact alarms when the user has not
-         granted it. USE_EXACT_ALARM is deliberately absent (Play policy). -->
+    <!-- Opt-in only: without it the Qiyam and suhoor alarms arrive as normal
+         notifications, on inexact alarms. USE_EXACT_ALARM is deliberately absent (Play policy). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- Lets the Qiyam and suhoor alarms cover the lock screen. From Android
+         14 the user allows it; without it the alarm rings as a heads-up
+         notification. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <!-- Coarse only: the Home sky needs about a kilometre, and asks only when
          the user taps "Use my location". No fine or background location. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>

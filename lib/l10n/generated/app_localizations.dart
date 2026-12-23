@@ -2113,18 +2113,6 @@ abstract class AppLocalizations {
   /// **'Maghrib is at {time}. May Allah accept your fast.'**
   String iftarNotificationBody(String time);
 
-  /// Reminders tab card and sheet title for the prayer-timed reminders.
-  ///
-  /// In en, this message translates to:
-  /// **'Suhoor and iftar'**
-  String get suhoorIftarReminders;
-
-  /// No description provided for @suhoorIftarHint.
-  ///
-  /// In en, this message translates to:
-  /// **'In Ramadan, timed from each day\'s Fajr and Maghrib where you are.'**
-  String get suhoorIftarHint;
-
   /// No description provided for @suhoorReminder.
   ///
   /// In en, this message translates to:
@@ -2136,12 +2124,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Iftar'**
   String get iftarReminder;
-
-  /// No description provided for @suhoorMinutesBefore.
-  ///
-  /// In en, this message translates to:
-  /// **'{minutes} min before Fajr'**
-  String suhoorMinutesBefore(int minutes);
 
   /// No description provided for @iftarMinutesBefore.
   ///
@@ -2160,18 +2142,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mondays and Thursdays, the White Days, Arafah and more'**
   String get suhoorIftarOtherDaysDetail;
-
-  /// No description provided for @suhoorIftarOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get suhoorIftarOff;
-
-  /// One part of the Suhoor and iftar summary, e.g. Suhoor: 45 min before Fajr.
-  ///
-  /// In en, this message translates to:
-  /// **'{meal}: {when}'**
-  String suhoorIftarSummaryItem(String meal, String when);
 
   /// Home-screen widget line naming the next fasting day and how far away it is.
   ///
@@ -2442,6 +2412,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save your choices. Try again, or skip.'**
   String get onboardingSaveFailed;
+
+  /// Reminders tab section for the reminders timed from Maghrib and Fajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Suhoor, iftar and Qiyam'**
+  String get nightSectionTitle;
+
+  /// The voluntary night prayer, and its alarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Qiyam'**
+  String get qiyamReminder;
+
+  /// No description provided for @nightAlarmBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Qiyam and suhoor'**
+  String get nightAlarmBoth;
+
+  /// No description provided for @qiyamEveryNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Every night, all year'**
+  String get qiyamEveryNight;
+
+  /// Qiyam timing choice: when the last third of the night begins.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of the last third'**
+  String get qiyamLastThird;
+
+  /// No description provided for @qiyamLastThirdDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves with Maghrib and Fajr each night'**
+  String get qiyamLastThirdDetail;
+
+  /// Qiyam timing choice: a set time before Fajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Time before Fajr'**
+  String get qiyamBeforeFajr;
+
+  /// No description provided for @qiyamBeforeFajrDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose 30 min to 4 hours'**
+  String get qiyamBeforeFajrDetail;
+
+  /// No description provided for @qiyamLastThirdSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Last third of the night, every night'**
+  String get qiyamLastThirdSummary;
+
+  /// A whole number of hours, short, e.g. 2 h.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String durationHours(int hours);
+
+  /// When an alarm rings, e.g. 1 h 30 min before Fajr.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} before Fajr'**
+  String timeBeforeFajr(String duration);
+
+  /// No description provided for @tonightAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight at {time}'**
+  String tonightAt(String time);
+
+  /// No description provided for @todayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Today at {time}'**
+  String todayAt(String time);
+
+  /// No description provided for @tomorrowAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow at {time}'**
+  String tomorrowAt(String time);
+
+  /// A later day and time, e.g. Mon, Feb 8 at 4:24 AM.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} at {time}'**
+  String dayAt(String day, String time);
+
+  /// Shown for suhoor and iftar while no reminder is near.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts with Ramadan'**
+  String get startsWithRamadan;
+
+  /// Near the poles, on days without a sunrise and sunset.
+  ///
+  /// In en, this message translates to:
+  /// **'No night times where you are right now'**
+  String get nightTimesMissing;
+
+  /// Instead of the next time of a switched-off reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get reminderIsOff;
+
+  /// Marker on the night bar for an alarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings {time}'**
+  String nightBarRings(String time);
+
+  /// Marker on the night bar for a notification.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}'**
+  String nightBarNotifies(String time);
+
+  /// Ends of the night bar, e.g. Fajr 4:54 AM.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer} {time}'**
+  String prayerAt(String prayer, String time);
+
+  /// What a screen reader says for the night bar.
+  ///
+  /// In en, this message translates to:
+  /// **'From Maghrib at {maghrib} to Fajr at {fajr}. Set for {time}.'**
+  String nightBarSpoken(String maghrib, String fajr, String time);
+
+  /// No description provided for @suhoorSheetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On every day of Ramadan'**
+  String get suhoorSheetHint;
+
+  /// No description provided for @suhoorHowLong.
+  ///
+  /// In en, this message translates to:
+  /// **'How long before Fajr'**
+  String get suhoorHowLong;
+
+  /// No description provided for @iftarSheetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On every day of Ramadan, at Maghrib or a little before'**
+  String get iftarSheetHint;
+
+  /// Rings until it is stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm'**
+  String get alarmOption;
+
+  /// A normal notification, instead of an alarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get notificationOption;
+
+  /// No description provided for @alarmSoundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm sound'**
+  String get alarmSoundLabel;
+
+  /// No description provided for @alarmSoundSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone\'s alarm sound'**
+  String get alarmSoundSystem;
+
+  /// No description provided for @alarmSnoozeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get alarmSnoozeLabel;
+
+  /// No description provided for @alarmTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the alarm'**
+  String get alarmTry;
+
+  /// No description provided for @alarmTryStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'It rings in 10 seconds. Lock your phone to see it.'**
+  String get alarmTryStarted;
+
+  /// No description provided for @alarmTryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not set the alarm.'**
+  String get alarmTryFailed;
+
+  /// Text on the trial alarm.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how it will wake you.'**
+  String get alarmTryBody;
+
+  /// No description provided for @alarmNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone doesn\'t let Fasomo ring alarms yet, so this comes as a normal notification.'**
+  String get alarmNotAllowed;
+
+  /// No description provided for @alarmAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow alarms'**
+  String get alarmAllow;
+
+  /// No description provided for @alarmLockScreenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'It rings, but can\'t show on the lock screen yet.'**
+  String get alarmLockScreenOff;
+
+  /// No description provided for @alarmUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps can ring alarms only from iOS 26. On this version you get three notifications in a row, which silent mode can mute.'**
+  String get alarmUnsupported;
+
+  /// No description provided for @alarmPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let Fasomo wake you'**
+  String get alarmPermissionTitle;
+
+  /// No description provided for @alarmPermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone needs your permission before an app can ring as an alarm.'**
+  String get alarmPermissionBody;
+
+  /// Android's name for the exact alarm permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms and reminders'**
+  String get alarmPermissionExact;
+
+  /// No description provided for @alarmPermissionExactDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings at the exact minute, even when your phone is asleep.'**
+  String get alarmPermissionExactDetail;
+
+  /// No description provided for @alarmPermissionLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on the lock screen'**
+  String get alarmPermissionLock;
+
+  /// No description provided for @alarmPermissionLockDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets you stop or snooze without unlocking.'**
+  String get alarmPermissionLockDetail;
+
+  /// No description provided for @alarmPermissionAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get alarmPermissionAllow;
+
+  /// No description provided for @alarmPermissionAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get alarmPermissionAllowed;
+
+  /// No description provided for @alarmPermissionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Without these, you\'ll get a normal notification. It can arrive late, and silent mode can mute it.'**
+  String get alarmPermissionNote;
+
+  /// No description provided for @alarmPermissionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get alarmPermissionDone;
+
+  /// No description provided for @alarmPermissionSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use notifications instead'**
+  String get alarmPermissionSkip;
+
+  /// How far ahead alarms and reminders are set.
+  ///
+  /// In en, this message translates to:
+  /// **'Set until {date}'**
+  String coverageTitle(String date);
+
+  /// No description provided for @coverageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'More are added each time you open the app. We\'ll remind you before they run out.'**
+  String get coverageBody;
+
+  /// No description provided for @qiyamLastThirdNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The last third of the night has begun'**
+  String get qiyamLastThirdNotificationTitle;
+
+  /// No description provided for @qiyamNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for Qiyam'**
+  String get qiyamNotificationTitle;
+
+  /// No description provided for @qiyamNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr is at {time}.'**
+  String qiyamNotificationBody(String time);
+
+  /// No description provided for @qiyamSuhoorNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for Qiyam and suhoor'**
+  String get qiyamSuhoorNotificationTitle;
+
+  /// No description provided for @alarmStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get alarmStop;
+
+  /// No description provided for @alarmSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze {minutes} min'**
+  String alarmSnooze(int minutes);
+
+  /// No description provided for @runOutAlarmsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your alarms end in 3 days'**
+  String get runOutAlarmsTitle;
+
+  /// No description provided for @runOutAlarmsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Fasomo to keep your alarms and fasting reminders coming.'**
+  String get runOutAlarmsBody;
+
+  /// No description provided for @runOutAlarmsLastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight is your last alarm'**
+  String get runOutAlarmsLastTitle;
+
+  /// No description provided for @runOutAlarmsLastBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Fasomo now, or your alarms will stop after tonight.'**
+  String get runOutAlarmsLastBody;
+
+  /// No description provided for @runOutRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminders end in 3 days'**
+  String get runOutRemindersTitle;
+
+  /// No description provided for @runOutRemindersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Fasomo to keep them coming.'**
+  String get runOutRemindersBody;
+
+  /// No description provided for @runOutRemindersLastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminders are about to stop'**
+  String get runOutRemindersLastTitle;
+
+  /// No description provided for @runOutRemindersLastBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Fasomo now to keep them coming.'**
+  String get runOutRemindersLastBody;
 }
 
 class _AppLocalizationsDelegate

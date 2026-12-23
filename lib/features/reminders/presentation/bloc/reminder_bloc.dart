@@ -5,6 +5,7 @@ import 'package:fasomo/core/error/failures.dart';
 import 'package:fasomo/core/error/result.dart';
 import 'package:fasomo/core/notifications/notification_copy.dart';
 import 'package:fasomo/core/notifications/notification_gateway.dart';
+import 'package:fasomo/core/notifications/reminder_coverage.dart';
 import 'package:fasomo/core/notifications/sync_notifications.dart';
 import 'package:fasomo/core/usecases/usecase.dart';
 import 'package:fasomo/features/reminders/domain/entities/reminder.dart';
@@ -116,8 +117,19 @@ class ReminderBloc extends Bloc<ReminderEvent, ReminderState> {
   Future<void> _sync(Emitter<ReminderState> emit) async {
     final copy = _copy;
     if (copy == null) return;
-    if (await syncNotifications(copy) case Err(:final failure)) {
-      emit(state.copyWith(failure: failure));
+    switch (await syncNotifications(copy)) {
+      case Ok(value: final coverage):
+        if (coverage == state.coverage) return;
+        // Keeps a message that is still waiting to be shown.
+        emit(
+          state.copyWith(
+            coverage: coverage,
+            failure: state.failure,
+            permissionDenied: state.permissionDenied,
+          ),
+        );
+      case Err(:final failure):
+        emit(state.copyWith(failure: failure));
     }
   }
 }

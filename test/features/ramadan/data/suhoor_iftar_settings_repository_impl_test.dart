@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:fasomo/core/alarms/alarm_style.dart';
 import 'package:fasomo/core/error/failures.dart';
 import 'package:fasomo/core/error/result.dart';
 import 'package:fasomo/features/ramadan/data/repositories/suhoor_iftar_settings_repository_impl.dart';
@@ -40,6 +41,7 @@ void main() {
     const settings = SuhoorIftarSettings(
       suhoorEnabled: false,
       suhoorMinutesBeforeFajr: 90,
+      suhoorAlarm: AlarmStyle(rings: false, sound: AlarmSound.bell),
       iftarMinutesBeforeMaghrib: 10,
       onOtherFastingDays: true,
     );
@@ -47,6 +49,26 @@ void main() {
     expect(
       (repo.getSettings() as Ok<SuhoorIftarSettings, StorageFailure>).value,
       settings,
+    );
+  });
+
+  test('data saved before alarms existed reads with the defaults', () async {
+    final repo = await repository({
+      _key: jsonEncode({
+        'suhoor': true,
+        'suhoorMinutes': 30,
+        'iftar': false,
+        'iftarMinutes': 0,
+        'otherDays': true,
+      }),
+    });
+    expect(
+      (repo.getSettings() as Ok<SuhoorIftarSettings, StorageFailure>).value,
+      const SuhoorIftarSettings(
+        suhoorMinutesBeforeFajr: 30,
+        iftarEnabled: false,
+        onOtherFastingDays: true,
+      ),
     );
   });
 
@@ -65,6 +87,7 @@ void main() {
       jsonEncode({...good, 'suhoorMinutes': -5}),
       jsonEncode({...good, 'iftarMinutes': 600}),
       jsonEncode({...good}..remove('otherDays')),
+      jsonEncode({...good, 'suhoorSound': 'horn'}),
     ]) {
       test(raw, () async {
         final repo = await repository({_key: raw});

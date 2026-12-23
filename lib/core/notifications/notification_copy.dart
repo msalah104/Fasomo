@@ -44,4 +44,27 @@ abstract interface class NotificationCopy {
 
   /// Says when Maghrib ([maghrib], UTC) is, in the local time.
   String iftarBody(DateTime maghrib);
+
+  /// e.g. "The last third of the night has begun", or "Time for Qiyam".
+  String qiyamTitle({required bool isLastThird});
+
+  /// Says when Fajr ([fajr], UTC) is, in the local time.
+  String qiyamBody(DateTime fajr);
+
+  /// One alarm for both, when they are minutes apart.
+  String get qiyamAndSuhoorTitle;
+
+  /// The button that ends an alarm.
+  String get alarmStop;
+
+  /// The button that rings it again later, e.g. "Snooze 10 min".
+  String alarmSnooze(int minutes);
+
+  /// Warns that what is set is about to run out, e.g. "Your alarms end in 3
+  /// days"; [isLast] on the final evening. [alarms] is whether alarms or
+  /// only reminders end.
+  String runOutTitle({required bool alarms, required bool isLast});
+
+  /// Says that opening the app keeps them coming.
+  String runOutBody({required bool alarms, required bool isLast});
 }

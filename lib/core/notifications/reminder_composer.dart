@@ -11,8 +11,9 @@ import 'package:fasomo/core/notifications/reminder_scheduler.dart';
 /// - A make-up day planned by the suggested pace also says the pace.
 /// - A Ramadan countdown that fires on the same day as another notification
 ///   is appended to that notification's text instead of firing on its own.
-/// - Suhoor and iftar reminders fire at their own minute and are never
-///   merged, nor host a countdown.
+/// - Suhoor, iftar and Qiyam reminders fire at their own minute and are
+///   never merged here, nor host a countdown. The ones that ring as alarms
+///   are left to `AlarmPlanner`.
 abstract final class ReminderComposer {
   static List<ReminderRequest> compose(
     List<ReminderOccurrence> occurrences,
@@ -22,6 +23,7 @@ abstract final class ReminderComposer {
     final qada = <DateTime, QadaOccurrence>{};
     final countdowns = <RamadanCountdownOccurrence>[];
     final meals = <SuhoorIftarOccurrence>[];
+    final nights = <QiyamOccurrence>[];
     for (final occurrence in occurrences) {
       switch (occurrence) {
         case FastingOccurrence():
@@ -31,7 +33,9 @@ abstract final class ReminderComposer {
         case RamadanCountdownOccurrence():
           countdowns.add(occurrence);
         case SuhoorIftarOccurrence():
-          meals.add(occurrence);
+          if (!(occurrence.alarm?.rings ?? false)) meals.add(occurrence);
+        case QiyamOccurrence():
+          if (!occurrence.style.rings) nights.add(occurrence);
       }
     }
 
@@ -94,7 +98,18 @@ abstract final class ReminderComposer {
         requests[sameDay] = host.withBody('${host.body}\n$line');
       }
     }
-    return [...requests, for (final meal in meals) _mealRequest(meal, copy)];
+    return [
+      ...requests,
+      for (final meal in meals) _mealRequest(meal, copy),
+      for (final night in nights)
+        ReminderRequest(
+          reminderId: 'qiyam',
+          fastingDate: night.date,
+          timing: night.timing,
+          title: copy.qiyamTitle(isLastThird: night.isLastThird),
+          body: copy.qiyamBody(night.fajr),
+        ),
+    ];
   }
 
   static ReminderRequest _mealRequest(

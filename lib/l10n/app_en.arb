@@ -1189,21 +1189,8 @@
       }
     }
   },
-  "suhoorIftarReminders": "Suhoor and iftar",
-  "@suhoorIftarReminders": {
-    "description": "Reminders tab card and sheet title for the prayer-timed reminders."
-  },
-  "suhoorIftarHint": "In Ramadan, timed from each day's Fajr and Maghrib where you are.",
   "suhoorReminder": "Suhoor",
   "iftarReminder": "Iftar",
-  "suhoorMinutesBefore": "{minutes} min before Fajr",
-  "@suhoorMinutesBefore": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
   "iftarMinutesBefore": "{minutes, plural, =0{At Maghrib} other{{minutes} min before Maghrib}}",
   "@iftarMinutesBefore": {
     "placeholders": {
@@ -1214,21 +1201,6 @@
   },
   "suhoorIftarOtherDays": "Also on other fasting days",
   "suhoorIftarOtherDaysDetail": "Mondays and Thursdays, the White Days, Arafah and more",
-  "suhoorIftarOff": "Off",
-  "suhoorIftarSummaryItem": "{meal}: {when}",
-  "@suhoorIftarSummaryItem": {
-    "description": "One part of the Suhoor and iftar summary, e.g. Suhoor: 45 min before Fajr.",
-    "placeholders": {
-      "meal": {
-        "type": "String",
-        "example": "Suhoor"
-      },
-      "when": {
-        "type": "String",
-        "example": "45 min before Fajr"
-      }
-    }
-  },
   "homeWidgetNextFast": "{days, plural, =0{Today: {type}} =1{Tomorrow: {type}} other{{type} in {days} days}}",
   "@homeWidgetNextFast": {
     "description": "Home-screen widget line naming the next fasting day and how far away it is.",
@@ -1373,5 +1345,214 @@
   "onboardingNotificationsBody": "Fasomo needs permission to show notifications, so your reminders can reach you before each fast.",
   "onboardingAllowNotifications": "Allow notifications",
   "onboardingNotNow": "Not now",
-  "onboardingSaveFailed": "Couldn't save your choices. Try again, or skip."
+  "onboardingSaveFailed": "Couldn't save your choices. Try again, or skip.",
+  "nightSectionTitle": "Suhoor, iftar and Qiyam",
+  "@nightSectionTitle": {
+    "description": "Reminders tab section for the reminders timed from Maghrib and Fajr."
+  },
+  "qiyamReminder": "Qiyam",
+  "@qiyamReminder": {
+    "description": "The voluntary night prayer, and its alarm."
+  },
+  "nightAlarmBoth": "Qiyam and suhoor",
+  "qiyamEveryNight": "Every night, all year",
+  "qiyamLastThird": "Start of the last third",
+  "@qiyamLastThird": {
+    "description": "Qiyam timing choice: when the last third of the night begins."
+  },
+  "qiyamLastThirdDetail": "Moves with Maghrib and Fajr each night",
+  "qiyamBeforeFajr": "Time before Fajr",
+  "@qiyamBeforeFajr": {
+    "description": "Qiyam timing choice: a set time before Fajr."
+  },
+  "qiyamBeforeFajrDetail": "Choose 30 min to 4 hours",
+  "qiyamLastThirdSummary": "Last third of the night, every night",
+  "durationHours": "{hours} h",
+  "@durationHours": {
+    "description": "A whole number of hours, short, e.g. 2 h.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "timeBeforeFajr": "{duration} before Fajr",
+  "@timeBeforeFajr": {
+    "description": "When an alarm rings, e.g. 1 h 30 min before Fajr.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightAt": "Tonight at {time}",
+  "@tonightAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todayAt": "Today at {time}",
+  "@todayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tomorrowAt": "Tomorrow at {time}",
+  "@tomorrowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayAt": "{day} at {time}",
+  "@dayAt": {
+    "description": "A later day and time, e.g. Mon, Feb 8 at 4:24 AM.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "startsWithRamadan": "Starts with Ramadan",
+  "@startsWithRamadan": {
+    "description": "Shown for suhoor and iftar while no reminder is near."
+  },
+  "nightTimesMissing": "No night times where you are right now",
+  "@nightTimesMissing": {
+    "description": "Near the poles, on days without a sunrise and sunset."
+  },
+  "reminderIsOff": "Off",
+  "@reminderIsOff": {
+    "description": "Instead of the next time of a switched-off reminder."
+  },
+  "nightBarRings": "Rings {time}",
+  "@nightBarRings": {
+    "description": "Marker on the night bar for an alarm.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nightBarNotifies": "{time}",
+  "@nightBarNotifies": {
+    "description": "Marker on the night bar for a notification.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerAt": "{prayer} {time}",
+  "@prayerAt": {
+    "description": "Ends of the night bar, e.g. Fajr 4:54 AM.",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nightBarSpoken": "From Maghrib at {maghrib} to Fajr at {fajr}. Set for {time}.",
+  "@nightBarSpoken": {
+    "description": "What a screen reader says for the night bar.",
+    "placeholders": {
+      "maghrib": {
+        "type": "String"
+      },
+      "fajr": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "suhoorSheetHint": "On every day of Ramadan",
+  "suhoorHowLong": "How long before Fajr",
+  "iftarSheetHint": "On every day of Ramadan, at Maghrib or a little before",
+  "alarmOption": "Alarm",
+  "@alarmOption": {
+    "description": "Rings until it is stopped."
+  },
+  "notificationOption": "Notification",
+  "@notificationOption": {
+    "description": "A normal notification, instead of an alarm."
+  },
+  "alarmSoundLabel": "Alarm sound",
+  "alarmSoundSystem": "Phone's alarm sound",
+  "alarmSnoozeLabel": "Snooze",
+  "alarmTry": "Try the alarm",
+  "alarmTryStarted": "It rings in 10 seconds. Lock your phone to see it.",
+  "alarmTryFailed": "Could not set the alarm.",
+  "alarmTryBody": "This is how it will wake you.",
+  "@alarmTryBody": {
+    "description": "Text on the trial alarm."
+  },
+  "alarmNotAllowed": "Your phone doesn't let Fasomo ring alarms yet, so this comes as a normal notification.",
+  "alarmAllow": "Allow alarms",
+  "alarmLockScreenOff": "It rings, but can't show on the lock screen yet.",
+  "alarmUnsupported": "Apps can ring alarms only from iOS 26. On this version you get three notifications in a row, which silent mode can mute.",
+  "alarmPermissionTitle": "Let Fasomo wake you",
+  "alarmPermissionBody": "Your phone needs your permission before an app can ring as an alarm.",
+  "alarmPermissionExact": "Alarms and reminders",
+  "@alarmPermissionExact": {
+    "description": "Android's name for the exact alarm permission."
+  },
+  "alarmPermissionExactDetail": "Rings at the exact minute, even when your phone is asleep.",
+  "alarmPermissionLock": "Show on the lock screen",
+  "alarmPermissionLockDetail": "Lets you stop or snooze without unlocking.",
+  "alarmPermissionAllow": "Allow",
+  "alarmPermissionAllowed": "Allowed",
+  "alarmPermissionNote": "Without these, you'll get a normal notification. It can arrive late, and silent mode can mute it.",
+  "alarmPermissionDone": "Done",
+  "alarmPermissionSkip": "Use notifications instead",
+  "coverageTitle": "Set until {date}",
+  "@coverageTitle": {
+    "description": "How far ahead alarms and reminders are set.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "coverageBody": "More are added each time you open the app. We'll remind you before they run out.",
+  "qiyamLastThirdNotificationTitle": "The last third of the night has begun",
+  "qiyamNotificationTitle": "Time for Qiyam",
+  "qiyamNotificationBody": "Fajr is at {time}.",
+  "@qiyamNotificationBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "qiyamSuhoorNotificationTitle": "Time for Qiyam and suhoor",
+  "alarmStop": "Stop",
+  "alarmSnooze": "Snooze {minutes} min",
+  "@alarmSnooze": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "runOutAlarmsTitle": "Your alarms end in 3 days",
+  "runOutAlarmsBody": "Open Fasomo to keep your alarms and fasting reminders coming.",
+  "runOutAlarmsLastTitle": "Tonight is your last alarm",
+  "runOutAlarmsLastBody": "Open Fasomo now, or your alarms will stop after tonight.",
+  "runOutRemindersTitle": "Your reminders end in 3 days",
+  "runOutRemindersBody": "Open Fasomo to keep them coming.",
+  "runOutRemindersLastTitle": "Your reminders are about to stop",
+  "runOutRemindersLastBody": "Open Fasomo now to keep them coming."
 }

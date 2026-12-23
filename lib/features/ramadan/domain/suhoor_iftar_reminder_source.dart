@@ -1,3 +1,4 @@
+import 'package:fasomo/core/alarms/alarm_style.dart';
 import 'package:fasomo/core/calendar/calendar_days.dart';
 import 'package:fasomo/core/calendar/fasting_calendar.dart';
 import 'package:fasomo/core/calendar/fasting_type.dart';
@@ -78,6 +79,7 @@ class SuhoorIftarReminderSource implements ReminderSource {
         FastingMeal.suhoor,
         fajr,
         reminders.suhoorMinutesBeforeFajr,
+        alarm: reminders.suhoorAlarm,
       );
     }
     if (times.maghrib case final maghrib? when reminders.iftarEnabled) {
@@ -92,20 +94,19 @@ class SuhoorIftarReminderSource implements ReminderSource {
   static SuhoorIftarOccurrence _occurrence(
     FastingMeal meal,
     DateTime prayerTime,
-    int minutesBefore,
-  ) {
+    int minutesBefore, {
+    AlarmStyle? alarm,
+  }) {
     final fireAt = prayerTime
         .subtract(Duration(minutes: minutesBefore))
         .toLocal();
     return SuhoorIftarOccurrence(
       date: CalendarDays.dateOnly(fireAt),
-      timing: ReminderTiming(
-        daysBefore: 0,
-        time: WallClockTime(fireAt.hour, fireAt.minute),
-      ),
+      timing: ReminderTiming.at(fireAt),
       meal: meal,
       prayerTime: prayerTime,
       minutesBefore: minutesBefore,
+      alarm: alarm,
     );
   }
 }

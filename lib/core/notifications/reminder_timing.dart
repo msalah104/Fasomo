@@ -25,6 +25,12 @@ class ReminderTiming extends Equatable {
   const new({required this.daysBefore, required this.time})
     : assert(daysBefore >= 0, 'daysBefore must not be negative');
 
+  /// At the local minute of [moment], on its own day.
+  factory at(DateTime moment) => ReminderTiming(
+    daysBefore: 0,
+    time: WallClockTime(moment.hour, moment.minute),
+  );
+
   /// The evening before, in time to plan suhoor.
   static const ReminderTiming dayBefore = ReminderTiming(
     daysBefore: 1,

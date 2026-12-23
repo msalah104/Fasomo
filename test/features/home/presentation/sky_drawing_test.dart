@@ -4,11 +4,11 @@ import 'dart:ui' as ui;
 
 import 'package:fasomo/core/location/city_catalog.dart';
 import 'package:fasomo/core/location/geo_point.dart';
+import 'package:fasomo/core/presentation/moon_path.dart';
 import 'package:fasomo/core/theme/sky_palette.dart';
 import 'package:fasomo/features/home/domain/entities/sky_scene.dart';
 import 'package:fasomo/features/home/domain/sky_projection.dart';
 import 'package:fasomo/features/home/domain/sky_scene_builder.dart';
-import 'package:fasomo/features/home/presentation/widgets/moon_path.dart';
 import 'package:fasomo/features/home/presentation/widgets/sky_layout.dart';
 import 'package:fasomo/features/home/presentation/widgets/sky_painter.dart';
 import 'package:flutter/painting.dart';

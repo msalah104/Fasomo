@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:fasomo/core/calendar/fasting_type.dart';
 import 'package:fasomo/core/notifications/notification_copy.dart';
 import 'package:fasomo/core/notifications/qada_pace_rate.dart';
+import 'package:fasomo/core/presentation/duration_text.dart';
 import 'package:fasomo/core/presentation/fasting_type_text.dart';
 import 'package:fasomo/core/presentation/qada_pace_text.dart';
 import 'package:fasomo/l10n/generated/app_localizations.dart';
@@ -56,7 +57,12 @@ class LocalizedNotificationCopy extends Equatable implements NotificationCopy {
 
   @override
   String suhoorTitle(int minutesBeforeFajr) =>
-      _localization.suhoorNotificationTitle(minutesBeforeFajr);
+      // From an hour up, "1 h 30 min" reads better than "90 minutes".
+      minutesBeforeFajr < 60
+      ? _localization.suhoorNotificationTitle(minutesBeforeFajr)
+      : _localization.ramadanSuhoorEndsIn(
+          _localization.leadTime(minutesBeforeFajr),
+        );
 
   @override
   String suhoorBody(DateTime fajr) =>
@@ -69,6 +75,42 @@ class LocalizedNotificationCopy extends Equatable implements NotificationCopy {
   @override
   String iftarBody(DateTime maghrib) =>
       _localization.iftarNotificationBody(_time(maghrib));
+
+  @override
+  String qiyamTitle({required bool isLastThird}) => isLastThird
+      ? _localization.qiyamLastThirdNotificationTitle
+      : _localization.qiyamNotificationTitle;
+
+  @override
+  String qiyamBody(DateTime fajr) =>
+      _localization.qiyamNotificationBody(_time(fajr));
+
+  @override
+  String get qiyamAndSuhoorTitle => _localization.qiyamSuhoorNotificationTitle;
+
+  @override
+  String get alarmStop => _localization.alarmStop;
+
+  @override
+  String alarmSnooze(int minutes) => _localization.alarmSnooze(minutes);
+
+  @override
+  String runOutTitle({required bool alarms, required bool isLast}) =>
+      switch ((alarms, isLast)) {
+        (true, false) => _localization.runOutAlarmsTitle,
+        (true, true) => _localization.runOutAlarmsLastTitle,
+        (false, false) => _localization.runOutRemindersTitle,
+        (false, true) => _localization.runOutRemindersLastTitle,
+      };
+
+  @override
+  String runOutBody({required bool alarms, required bool isLast}) =>
+      switch ((alarms, isLast)) {
+        (true, false) => _localization.runOutAlarmsBody,
+        (true, true) => _localization.runOutAlarmsLastBody,
+        (false, false) => _localization.runOutRemindersBody,
+        (false, true) => _localization.runOutRemindersLastBody,
+      };
 
   /// The locale's usual clock format: there is no device setting to read
   /// here, outside a widget.

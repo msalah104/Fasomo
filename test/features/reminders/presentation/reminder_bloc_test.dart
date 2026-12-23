@@ -3,6 +3,7 @@ import 'package:fasomo/core/calendar/fasting_type.dart';
 import 'package:fasomo/core/error/failures.dart';
 import 'package:fasomo/core/error/result.dart';
 import 'package:fasomo/core/notifications/notification_gateway.dart';
+import 'package:fasomo/core/notifications/reminder_coverage.dart';
 import 'package:fasomo/core/notifications/sync_notifications.dart';
 import 'package:fasomo/core/usecases/usecase.dart';
 import 'package:fasomo/features/reminders/domain/entities/reminder.dart';
@@ -67,7 +68,9 @@ void main() {
       return const Ok(null);
     });
     when(() => promptOnce(any())).thenAnswer((_) async => true);
-    when(() => sync(any())).thenAnswer((_) async => const Ok(null));
+    when(
+      () => sync(any()),
+    ).thenAnswer((_) async => const Ok(ReminderCoverage.none));
     when(() => permission.request()).thenAnswer((_) async => true);
   });
 

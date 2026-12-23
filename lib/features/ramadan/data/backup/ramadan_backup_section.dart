@@ -14,8 +14,9 @@ import 'package:fasomo/features/ramadan/domain/repositories/suhoor_iftar_setting
 ///
 /// ```json
 /// "ramadan": {
-///   "reminders": {"suhoor": true, "suhoorMinutes": 45, "iftar": true,
-///                 "iftarMinutes": 0, "otherDays": false},
+///   "reminders": {"suhoor": true, "suhoorMinutes": 45, "suhoorAlarm": true,
+///                 "suhoorSound": "bell", "iftar": true, "iftarMinutes": 0,
+///                 "otherDays": false},
 ///   "checklist": [{"date": "2027-02-19", "taraweeh": true, "quranPages": 5}]
 /// }
 /// ```

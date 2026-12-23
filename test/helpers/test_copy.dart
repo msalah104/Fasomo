@@ -53,4 +53,27 @@ class TestCopy implements NotificationCopy {
 
   @override
   String iftarBody(DateTime maghrib) => 'maghrib-${maghrib.toIso8601String()}';
+
+  @override
+  String qiyamTitle({required bool isLastThird}) =>
+      isLastThird ? 'qiyam-third' : 'qiyam';
+
+  @override
+  String qiyamBody(DateTime fajr) => 'fajr-${fajr.toIso8601String()}';
+
+  @override
+  String get qiyamAndSuhoorTitle => 'qiyam+suhoor';
+
+  @override
+  String get alarmStop => 'stop';
+
+  @override
+  String alarmSnooze(int minutes) => 'snooze-$minutes';
+
+  @override
+  String runOutTitle({required bool alarms, required bool isLast}) =>
+      'runout-${alarms ? 'alarms' : 'reminders'}-${isLast ? 'last' : 'soon'}';
+
+  @override
+  String runOutBody({required bool alarms, required bool isLast}) => 'open';
 }
