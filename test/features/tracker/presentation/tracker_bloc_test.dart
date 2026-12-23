@@ -217,6 +217,67 @@ void main() {
     ).called(1),
   );
 
+  group('on a day that already is a make-up fast', () {
+    final madeUp = FastLogSummary(
+      fastedDays: {monday},
+      makeUpDays: {monday},
+      currentStreak: 1,
+      longestStreak: 1,
+      month: PeriodTotals.empty,
+      year: PeriodTotals.empty,
+    );
+
+    blocTest<TrackerBloc, TrackerState>(
+      'logging it again never clears it',
+      setUp: () => when(() => getSummary(any())).thenReturn(Ok(madeUp)),
+      build: build,
+      act: (bloc) => bloc
+        ..add(LogMakeUp(monday))
+        ..add(LogMakeUp(monday)),
+      expect: () => [
+        TrackerState(status: TrackerStatus.success, summary: madeUp),
+      ],
+      verify: (_) {
+        verify(
+          () => setMakeUpFast(SetMakeUpFastParams(date: monday, makeUp: true)),
+        ).called(2);
+        verifyNoMoreInteractions(setMakeUpFast);
+      },
+    );
+
+    blocTest<TrackerBloc, TrackerState>(
+      'removing it twice never marks it fasted again',
+      build: build,
+      seed: () => TrackerState(status: TrackerStatus.success, summary: madeUp),
+      act: (bloc) => bloc
+        ..add(RemoveMakeUp(monday))
+        ..add(RemoveMakeUp(monday)),
+      expect: () => const [TrackerState(status: TrackerStatus.success)],
+      verify: (_) {
+        verify(
+          () => setDayFasted(SetDayFastedParams(date: monday, fasted: false)),
+        ).called(2);
+        verifyNoMoreInteractions(setDayFasted);
+      },
+    );
+  });
+
+  blocTest<TrackerBloc, TrackerState>(
+    'a rejected logged make-up fast reports the failure',
+    setUp: () => when(
+      () => setMakeUpFast(any()),
+    ).thenAnswer((_) async => const Err(RamadanDayNotMakeUp())),
+    build: build,
+    seed: () => const TrackerState(status: TrackerStatus.success),
+    act: (bloc) => bloc.add(LogMakeUp(monday)),
+    expect: () => const [
+      TrackerState(
+        status: TrackerStatus.success,
+        failure: RamadanDayNotMakeUp(),
+      ),
+    ],
+  );
+
   blocTest<TrackerBloc, TrackerState>(
     'sets the days owed for a year',
     build: build,

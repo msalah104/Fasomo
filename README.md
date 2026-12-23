@@ -36,7 +36,7 @@ A Flutter app that helps Muslims keep track of the recommended (Sunnah) and obli
 
 ### ↺ Make-up fasts (Qada)
 - **Days owed per Ramadan**: mark the Ramadan days you missed in the calendar (a Ramadan day is either *Fasted* or *Missed*), or enter how many days you owe from an earlier Ramadan.
-- **Make-up fasts**: tap *Log a make-up fast* on the progress page and pick the day, or switch on *Make-up fast* for a day in the calendar. Ramadan, Eid and Tashreeq days can't be picked. A make-up fast is also a fasted day, so one on a Monday counts toward the Monday & Thursday totals and the streak.
+- **Make-up fasts**: tap *Log a make-up fast* on the progress page and pick the day, or switch on *Make-up fast* for a day in the calendar. Ramadan, Eid and Tashreeq days can't be picked, nor can a day already logged as a make-up fast; only today is ever preselected, so no other day is logged by accident. A make-up fast is also a fasted day, so one on a Monday counts toward the Monday & Thursday totals and the streak.
 - **Balance**: the progress page shows the days left, each Ramadan's "made up of owed" (make-up fasts pay off the oldest Ramadan first) and, while days are owed, the days until the next Ramadan. The latest five make-up fasts are listed there, each with a button to remove it. Home shows the days left too.
 - Missed days carry a ✗ badge in the calendar and make-up fasts a ↺ badge.
 

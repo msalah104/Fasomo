@@ -106,21 +106,25 @@ class QadaSection extends StatelessWidget {
 
   /// Picks any valid past day (not Ramadan, an Eid or a day already logged as
   /// a make-up fast) and logs it.
+  ///
+  /// Only today is ever preselected. Suggesting an earlier day once today is
+  /// logged would let "log, OK" twice in a row record a second day unnoticed.
   Future<void> _logMakeUp(BuildContext context) async {
     final bloc = context.read<TrackerBloc>();
     final messenger = ScaffoldMessenger.of(context);
     final localization = AppLocalizations.of(context);
     final today = CalendarDays.dateOnly(clock.now());
+    // Fixed while the picker is open: it asserts that its preselected day stays
+    // selectable, even while it animates away after the day is logged.
+    final logged = bloc.state.summary;
     bool selectable(DateTime day) =>
-        bloc.canMakeUpOn(day) && !summary.isMakeUp(day);
+        bloc.canMakeUpOn(day) && !logged.isMakeUp(day);
 
-    // The picker needs a selectable starting day: today, or the nearest
-    // earlier one (today may fall in Ramadan or on Eid).
-    final initial = [
-      for (var offset = 0; offset <= _initialSearchDays; offset++)
+    final anySelectable = [
+      for (var offset = 0; offset <= _searchDays; offset++)
         CalendarDays.addDays(today, -offset),
-    ].where(selectable).firstOrNull;
-    if (initial == null) {
+    ].any(selectable);
+    if (!anySelectable) {
       messenger.showSnackBar(
         SnackBar(content: Text(localization.noMakeUpDayAvailable)),
       );
@@ -129,18 +133,20 @@ class QadaSection extends StatelessWidget {
 
     final picked = await showDatePicker(
       context: context,
-      initialDate: initial,
+      initialDate: selectable(today) ? today : null,
+      currentDate: today,
       firstDate: DateTime(today.year - _yearsBack),
       lastDate: today,
       helpText: localization.pickMakeUpDay,
       selectableDayPredicate: selectable,
     );
     if (picked == null) return;
-    bloc.add(ToggleMakeUp(picked));
+    bloc.add(LogMakeUp(picked));
   }
 
-  /// Longer than Ramadan plus Eid, so a start day is always found.
-  static const int _initialSearchDays = 40;
+  /// How far back to look for a day that can be logged; longer than Ramadan
+  /// plus Eid.
+  static const int _searchDays = 40;
 
   /// How far back the picker reaches.
   static const int _yearsBack = 15;
@@ -211,7 +217,7 @@ class _MakeUpRow extends StatelessWidget {
         tooltip: localization.removeMakeUp,
         icon: const Icon(Icons.delete_outline),
         onPressed: () =>
-            context.read<TrackerBloc>().add(ToggleDayFasted(day.date)),
+            context.read<TrackerBloc>().add(RemoveMakeUp(day.date)),
       ),
     );
   }
