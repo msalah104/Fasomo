@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:clock/clock.dart';
 import 'package:fasomo/core/calendar/fasting_calendar.dart';
 import 'package:fasomo/core/calendar/hijri_converter.dart';
@@ -163,6 +165,75 @@ void main() {
       await repository.setMakeUp(day, makeUp: true);
       await repository.setFasted(day, fasted: false);
       expect(summary(repository).markFor(day), isNull);
+    });
+
+    test('the same day logged at different times counts once', () async {
+      final repository = await repositoryWith({
+        AppConstants.extraOwedKey: ['1447:5'],
+      });
+
+      for (final hour in [0, 9, 23]) {
+        await repository.setMakeUp(DateTime(2026, 10, 27, hour), makeUp: true);
+        await repository.setFasted(DateTime(2026, 10, 27, hour), fasted: true);
+      }
+
+      expect(summary(repository).fastedDays, {DateTime(2026, 10, 27)});
+      expect(summary(repository).qada.madeUp, 1);
+      expect(summary(repository).qada.remaining, 4);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getStringList(AppConstants.fastLogKey), ['2026-10-27']);
+      expect(prefs.getStringList(AppConstants.makeUpDaysKey), ['2026-10-27']);
+    });
+
+    test('a day stored twice is counted once', () async {
+      final repository = await repositoryWith({
+        AppConstants.fastLogKey: ['2026-10-27', '2026-10-27'],
+        AppConstants.makeUpDaysKey: ['2026-10-27', '2026-10-27'],
+        AppConstants.extraOwedKey: ['1447:5'],
+      });
+
+      expect(summary(repository).qada.remaining, 4);
+    });
+
+    test('any order of changes pays one day owed per distinct day', () async {
+      const owed = 5;
+      for (var seed = 0; seed < 50; seed++) {
+        final random = Random(seed);
+        final repository = await repositoryWith({
+          AppConstants.extraOwedKey: ['1447:$owed'],
+        });
+        // The expected log, tracked by day of October 2026.
+        final fasted = <int>{};
+        final madeUp = <int>{};
+        final steps = <String>[];
+
+        for (var step = 0; step < 30; step++) {
+          final day = 20 + random.nextInt(8);
+          final date = DateTime(2026, 10, day, random.nextInt(24));
+          final on = random.nextInt(3) > 0;
+          if (random.nextBool()) {
+            steps.add('makeUp $day $on');
+            await repository.setMakeUp(date, makeUp: on);
+            if (on) fasted.add(day);
+            on ? madeUp.add(day) : madeUp.remove(day);
+          } else {
+            steps.add('fasted $day $on');
+            await repository.setFasted(date, fasted: on);
+            on ? fasted.add(day) : fasted.remove(day);
+            if (!on) madeUp.remove(day);
+          }
+
+          final reason = 'seed $seed: ${steps.join(', ')}';
+          final result = summary(repository);
+          expect(result.fastedDays.map((d) => d.day), fasted, reason: reason);
+          expect(result.makeUpDays.map((d) => d.day), madeUp, reason: reason);
+          expect(
+            result.qada.remaining,
+            max(0, owed - madeUp.length),
+            reason: reason,
+          );
+        }
+      }
     });
 
     test('stores every part of the log under its own key', () async {

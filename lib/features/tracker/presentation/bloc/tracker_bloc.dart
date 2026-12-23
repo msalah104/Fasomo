@@ -84,6 +84,16 @@ class TrackerBloc extends Bloc<TrackerEvent, TrackerState> {
           ),
           emit,
         );
+      case LogMakeUp(:final date):
+        await _change(
+          setMakeUpFast(SetMakeUpFastParams(date: date, makeUp: true)),
+          emit,
+        );
+      case RemoveMakeUp(:final date):
+        await _change(
+          setDayFasted(SetDayFastedParams(date: date, fasted: false)),
+          emit,
+        );
       case UpdateQadaReminders(:final settings):
         await _change(saveQadaReminders(settings), emit);
       case SetExtraOwed(:final hijriYear, :final days):

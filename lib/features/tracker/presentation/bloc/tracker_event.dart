@@ -47,6 +47,28 @@ final class ToggleMakeUp extends TrackerEvent {
   List<Object> get props => [date];
 }
 
+/// Logs [date] as a make-up fast. Unlike [ToggleMakeUp], logging a day that
+/// already is one changes nothing, so a repeated tap never counts twice.
+final class LogMakeUp extends TrackerEvent {
+  const new(this.date);
+
+  final DateTime date;
+
+  @override
+  List<Object> get props => [date];
+}
+
+/// Removes the make-up fast on [date] together with its fasted mark. Removing
+/// it again changes nothing.
+final class RemoveMakeUp extends TrackerEvent {
+  const new(this.date);
+
+  final DateTime date;
+
+  @override
+  List<Object> get props => [date];
+}
+
 /// Sets the days owed for the Ramadan of [hijriYear] that are not marked day
 /// by day.
 final class SetExtraOwed extends TrackerEvent {

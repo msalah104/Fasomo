@@ -294,7 +294,7 @@ void main() {
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
 
-      verify(() => bloc.add(ToggleMakeUp(DateTime(2026, 10, 27)))).called(1);
+      verify(() => bloc.add(LogMakeUp(DateTime(2026, 10, 27)))).called(1);
     });
 
     testWidgets('explains when no day can be logged', (tester) async {
@@ -338,7 +338,7 @@ void main() {
       expect(find.text('Recent make-up fasts'), findsOneWidget);
       expect(find.text('16 Jumada al-Ula 1448 AH'), findsOneWidget);
       await tester.tap(find.byTooltip('Remove this make-up fast'));
-      verify(() => bloc.add(ToggleDayFasted(day))).called(1);
+      verify(() => bloc.add(RemoveMakeUp(day))).called(1);
     });
 
     testWidgets('says nothing is owed when the balance is clear', (
